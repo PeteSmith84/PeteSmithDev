@@ -1,0 +1,13 @@
+{
+  "name": "petesmithdev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter portfolio dev",
+    "build": "pnpm --filter portfolio build",
+    "check": "pnpm -r check",
+    "test": "pnpm -r test",
+    "smoke": "pnpm --filter portfolio smoke",
+    "verify": "pnpm check && pnpm test && pnpm smoke"
+  }
+}

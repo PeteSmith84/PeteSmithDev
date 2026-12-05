@@ -1,0 +1,15 @@
+---
+/** A page section with an h2 heading, styled only through Design Tokens. */
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section id={id} aria-labelledby={headingId} class="bg-surface text-ink p-section">
+  <h2 id={headingId} class="text-heading">{title}</h2>
+  <slot />
+</section>
