@@ -1,0 +1,9 @@
+/* Placeholder Design Tokens: real values come from the visual-direction prototype. */
+@source "./";
+
+@theme static {
+  --color-surface: #ffffff;
+  --color-ink: #1a1a1a;
+  --text-heading: 2rem;
+  --spacing-section: 4rem;
+}

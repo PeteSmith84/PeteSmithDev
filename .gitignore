@@ -1,1 +1,7 @@
 learn/
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+.claude/settings.local.json
