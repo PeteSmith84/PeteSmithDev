@@ -2,6 +2,7 @@
   "name": "petesmithdev",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "pnpm --filter portfolio dev",
     "build": "pnpm --filter portfolio build",
