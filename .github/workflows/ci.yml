@@ -17,6 +17,8 @@ jobs:
         run: |
           bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
           ./actionlint -color
+      - name: Shell scripts
+        run: shellcheck scripts/*.sh deploy/*.sh
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -69,3 +71,5 @@ jobs:
           cache-to: type=gha,mode=max
       - if: env.PUSH != 'true'
         run: bash scripts/container-smoke.sh ghcr.io/petesmith84/portfolio:${{ github.sha }}
+      - if: env.PUSH != 'true'
+        run: bash deploy/test.sh ghcr.io/petesmith84/portfolio:${{ github.sha }}
