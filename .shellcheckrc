@@ -1,0 +1,2 @@
+# Functions called only through check "$@" look unused to shellcheck.
+disable=SC2329
