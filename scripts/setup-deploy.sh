@@ -255,6 +255,7 @@ deploy_key_locked() {
   (( rc != 255 )) && [[ $out != *unlocked* ]]
 }
 
+# public_ok passes when https://$DOMAIN answers from this PC.
 public_ok() { curl -fsS -o /dev/null --max-time 15 "https://$DOMAIN"; }
 
 # port_closed PORT passes when this PC can't connect to PORT on the VPS.
@@ -285,7 +286,7 @@ ask_check() { confirm "$1" || FAILS=$((FAILS + 1)); }
 # ADHD-at-home's, never replacing it.
 read -r -d '' INSTALL_STACK <<'REMOTE' || true
 set -e
-dir=/home/deploy/portfolio
+dir=$DIR
 keys=/home/deploy/.ssh/authorized_keys
 sudo install -d -o root -g root -m 755 "$dir"
 echo "$COMPOSE_B64" | base64 -d | sudo install -o root -g root -m 644 /dev/stdin "$dir/compose.yaml"
@@ -367,10 +368,12 @@ stage "Install the stack and lock the deploy key"
 say "Copies deploy/compose.yaml and deploy/deploy.sh root-owned to $DEPLOY_DIR, then adds"
 say "the deploy key to deploy's authorized_keys, limited to running deploy.sh only."
 say "ADHD-at-home's key stays. sudo asks for builder's password."
-warn "Re-run this stage whenever deploy/compose.yaml or deploy/deploy.sh changes."
+warn "Re-run this stage whenever deploy/compose.yaml or deploy/deploy.sh changes,"
+warn "and after ADHD-at-home's install stage, which drops every key but its own."
 if confirm "Run this on the VPS now? (N skips this stage)"; then
   on_vps builder "COMPOSE_B64=$(base64 -w0 deploy/compose.yaml)
 DEPLOY_B64=$(base64 -w0 deploy/deploy.sh)
+DIR=$DEPLOY_DIR
 PUB=$(printf %q "$(cat "$DEPLOY_KEY.pub")")
 $INSTALL_STACK" || { warn "Install stopped. Read the output above."; exit 1; }
   deploy_key_locked || { warn "The deploy key can still run other commands. Stopping here."; exit 1; }
@@ -413,7 +416,6 @@ pause
 
 # ── 9 ─────────────────────────────────────────────────────────────────────
 stage "External checks (issue #6)"
-FAILS=0
 check "https://$DOMAIN answers from this PC" public_ok
 step "Open https://$DOMAIN in a browser on your phone over mobile data."
 ask_check "Does it show the Portfolio page?"
@@ -429,7 +431,7 @@ if confirm "Re-run ADHD-at-home's latest workflow and watch it now?"; then
   gh run rerun "$run_id" -R "$ADHD_REPO"
   # watch the new attempt, not the finished one it replaces
   until [[ $(gh run view "$run_id" -R "$ADHD_REPO" --json status -q .status) != completed ]]; do sleep 2; done
-  check "ADHD-at-home redeploys cleanly" gh run watch "$run_id" -R "$ADHD_REPO" --exit-status
+  gh run watch "$run_id" -R "$ADHD_REPO" --exit-status || { warn "ADHD-at-home's deploy failed."; FAILS=$((FAILS + 1)); }
   ask_check "Does the ADHD-at-home site still load?"
 else
   FAILS=$((FAILS + 1))

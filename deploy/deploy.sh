@@ -17,11 +17,15 @@ export TUNNEL_TOKEN
 trap 'docker logout ghcr.io >/dev/null' EXIT
 printf '%s' "$ghcr_token" | docker login ghcr.io -u "$ghcr_user" --password-stdin
 docker compose pull
-# --wait fails the deploy when web's healthcheck fails.
-docker compose up -d --remove-orphans --wait --wait-timeout 60
+# --wait fails the deploy when web's healthcheck fails; show why.
+docker compose up -d --remove-orphans --wait --wait-timeout 60 || {
+  docker compose ps -a
+  docker compose logs --tail 20
+  exit 1
+}
 docker image prune -f
 
-# --wait passes a service in a restart loop, for example cloudflared with a bad token.
+# --wait can pass a service in a restart loop, for example cloudflared with a bad token.
 sleep 15
 for service in web cloudflared; do
   state=$(docker inspect -f '{{.State.Status}} {{.RestartCount}}' "$(docker compose ps -aq "$service")")

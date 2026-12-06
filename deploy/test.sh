@@ -59,4 +59,4 @@ deploy base.yaml
 echo "ok    healthy stack deploys"
 refuses unhealthy.yaml "is unhealthy"
 refuses port.yaml "publishes a port"
-refuses restarting.yaml "cloudflared is not running cleanly"
+refuses restarting.yaml "cloudflared.*[Rr]estart"

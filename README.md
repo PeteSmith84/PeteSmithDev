@@ -25,5 +25,5 @@ CI publishes `ghcr.io/petesmith84/portfolio` (`<sha>` and `latest`) on push to m
 
 The VPS runs `deploy/compose.yaml` (web plus its own Cloudflare Tunnel, no published ports; ADR 0003).
 `scripts/setup-deploy.sh` is the one-off setup wizard (Git Bash on your PC); re-run its install stage
-whenever `deploy/compose.yaml` or `deploy/deploy.sh` changes. `deploy/test.sh <image>` checks the deploy
-script against local Docker.
+whenever `deploy/compose.yaml` or `deploy/deploy.sh` changes, and after ADHD-at-home's install stage,
+which drops this deploy key. `deploy/test.sh <image>` checks the deploy script against local Docker.
