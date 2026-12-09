@@ -1,0 +1,33 @@
+---
+/**
+ * PROTOTYPE (issue #8), throwaway: three visual directions for the Portfolio on one route,
+ * switchable via ?variant=A|B|C and the floating bar. Lives only on branch prototype/visual-direction.
+ */
+import DarkMinimal from "../../prototype/visual-direction/DarkMinimal.astro";
+import Editorial from "../../prototype/visual-direction/Editorial.astro";
+import Playful from "../../prototype/visual-direction/Playful.astro";
+import Switcher from "../../prototype/visual-direction/Switcher.astro";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prototype: visual direction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Fraunces:opsz,wght@9..144,300;9..144,700;9..144,900&family=Newsreader:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@500;700;800&display=swap"
+    />
+    <style is:global>
+      body { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div data-variant="A"><DarkMinimal /></div>
+    <div data-variant="B" hidden><Editorial /></div>
+    <div data-variant="C" hidden><Playful /></div>
+    {import.meta.env.DEV && <Switcher />}
+  </body>
+</html>

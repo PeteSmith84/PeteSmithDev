@@ -9,6 +9,7 @@
     "check": "pnpm -r check",
     "test": "pnpm -r test",
     "smoke": "pnpm --filter portfolio smoke",
-    "verify": "pnpm check && pnpm test && pnpm smoke"
+    "verify": "pnpm check && pnpm test && pnpm smoke",
+    "prototype": "pnpm --filter portfolio dev --open /prototype/visual-direction"
   }
 }

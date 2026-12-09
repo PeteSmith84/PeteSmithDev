@@ -1,0 +1,83 @@
+---
+/** PROTOTYPE: floating bar that cycles ?variant= and states each direction's palette, type and spacing. */
+import { directions } from "./content";
+---
+
+<aside class="switcher" aria-label="Prototype variant switcher" data-directions={JSON.stringify(directions)}>
+  <div class="row">
+    <button type="button" data-step="-1" aria-label="Previous variant">&larr;</button>
+    <strong data-label></strong>
+    <button type="button" data-step="1" aria-label="Next variant">&rarr;</button>
+  </div>
+  <dl>
+    <dt>Palette</dt><dd data-palette></dd>
+    <dt>Type</dt><dd data-type></dd>
+    <dt>Spacing</dt><dd data-spacing></dd>
+  </dl>
+</aside>
+
+<script>
+  import type { Direction } from "./content";
+
+  const bar = document.querySelector<HTMLElement>(".switcher")!;
+  const directions: Direction[] = JSON.parse(bar.dataset.directions!);
+  const keys = directions.map((d) => d.key);
+
+  function show(key: string) {
+    const d = directions.find((x) => x.key === key) ?? directions[0];
+    document.querySelectorAll<HTMLElement>("[data-variant]").forEach((el) => {
+      el.hidden = el.dataset.variant !== d.key;
+    });
+    bar.querySelector("[data-label]")!.textContent = `${d.key} (${d.name})`;
+    bar.querySelector("[data-palette]")!.textContent = d.palette;
+    bar.querySelector("[data-type]")!.textContent = d.type;
+    bar.querySelector("[data-spacing]")!.textContent = d.spacing;
+    const url = new URL(location.href);
+    url.searchParams.set("variant", d.key);
+    history.replaceState(null, "", url);
+  }
+
+  function step(by: number) {
+    const current = new URL(location.href).searchParams.get("variant") ?? keys[0];
+    const i = Math.max(keys.indexOf(current), 0);
+    show(keys[(i + by + keys.length) % keys.length]);
+  }
+
+  bar.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) => {
+    b.addEventListener("click", () => step(Number(b.dataset.step)));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    if (e.altKey || e.ctrlKey || e.metaKey || t.closest("input, textarea, [contenteditable]")) return;
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+
+  show(new URL(location.href).searchParams.get("variant") ?? keys[0]);
+</script>
+
+<style>
+  .switcher {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    width: min(40rem, calc(100vw - 2rem));
+    background: #000;
+    color: #fff;
+    font: 400 0.8rem/1.4 system-ui, sans-serif;
+    border: 2px solid #fff;
+    border-radius: 1rem;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.5);
+    padding: 0.75rem 1rem;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  button { background: #fff; color: #000; border: 0; border-radius: 999px; width: 2rem; height: 2rem; font-size: 1rem; cursor: pointer; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.125rem 0.75rem; margin: 0.5rem 0 0; }
+  dt { font-weight: 700; }
+  dd { margin: 0; }
+  /* Room below each variant so the bar never covers its end; :has() outranks the variants' scoped root rules. */
+  :global(body:has(.switcher) [data-variant] > *) { padding-bottom: 12rem; }
+</style>

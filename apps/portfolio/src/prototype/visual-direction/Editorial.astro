@@ -1,0 +1,83 @@
+---
+/** PROTOTYPE variant B: editorial typographic. Newspaper masthead, 12-column grid, hairline rules. */
+import { experience, hero, project } from "./content";
+---
+
+<div class="paper">
+  <header class="masthead">
+    <p class="dateline">Portfolio · Vol. 1 · Issue 8</p>
+    <h1>{hero.name}</h1>
+    <p class="standfirst">{hero.role}. {hero.pitch}</p>
+  </header>
+
+  <main class="grid">
+    <section class="experience" aria-labelledby="b-experience-h">
+      <h2 id="b-experience-h">Experience</h2>
+      <article>
+        <p class="kicker">{experience.dates}</p>
+        <h3>{experience.title}, {experience.company}</h3>
+        <p class="body">{experience.summary}</p>
+        <p class="tags">{experience.skills.join(" / ")}</p>
+      </article>
+    </section>
+
+    <section class="project" aria-labelledby="b-projects-h">
+      <h2 id="b-projects-h">Selected work</h2>
+      <article>
+        <p class="numeral" aria-hidden="true">01</p>
+        <h3><a href={project.href}>{project.title}</a></h3>
+        <p class="body dropcap">{project.summary}</p>
+        <p class="tags">{project.skills.join(" / ")}</p>
+      </article>
+    </section>
+  </main>
+</div>
+
+<style>
+  .paper {
+    --paper: #f5f1e8;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --red: #b91c1c;
+    --rule: 1px solid var(--ink);
+    --gutter: 1.25rem;
+
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.5 "Newsreader", Georgia, serif;
+    min-height: 100vh;
+    padding: var(--gutter) calc(var(--gutter) * 2);
+  }
+
+  .masthead { border-bottom: 4px double var(--ink); padding-bottom: var(--gutter); text-align: center; }
+  .dateline { border-top: var(--rule); border-bottom: var(--rule); padding: 0.25rem 0; margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; }
+
+  h1 {
+    font: 900 clamp(4rem, 14vw, 11rem)/0.9 "Fraunces", Georgia, serif;
+    letter-spacing: -0.04em;
+    margin: var(--gutter) 0;
+  }
+
+  .standfirst { font-style: italic; font-size: 1.5rem; max-width: 40rem; margin: 0 auto; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); padding-top: var(--gutter); }
+  .experience { grid-column: span 5; border-right: var(--rule); padding-right: var(--gutter); }
+  .project { grid-column: span 7; }
+
+  h2 { font: 700 0.8rem "Newsreader", serif; text-transform: uppercase; letter-spacing: 0.15em; color: var(--red); border-bottom: var(--rule); padding-bottom: 0.25rem; margin: 0 0 var(--gutter); }
+  h3 { font: 700 2rem/1.1 "Fraunces", serif; margin: 0 0 0.75rem; }
+  .project h3 { font-size: 3.5rem; }
+  h3 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+  .kicker { color: var(--red); font-weight: 700; margin: 0 0 0.25rem; }
+  .numeral { font: 300 6rem/1 "Fraunces", serif; color: var(--red); margin: 0; }
+  .body { margin: 0 0 var(--gutter); text-align: justify; hyphens: auto; }
+  .dropcap { display: flow-root; }
+  .dropcap::first-letter { float: left; font: 900 4rem/0.8 "Fraunces", serif; padding: 0.3rem 0.4rem 0 0; }
+  .tags { font-size: 0.85rem; color: var(--muted); font-style: italic; border-top: var(--rule); padding-top: 0.5rem; margin: 0; }
+
+  @media (max-width: 48rem) {
+    .experience, .project { grid-column: span 12; border-right: 0; padding-right: 0; }
+    .project h3 { font-size: 2rem; }
+  }
+</style>
