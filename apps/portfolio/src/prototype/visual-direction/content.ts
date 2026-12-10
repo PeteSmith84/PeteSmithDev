@@ -15,33 +15,51 @@ export const experiences = [
     company: "C&C Group",
     summary: "Full-stack work on two regulated UK energy-market platforms. Designed and built the billing engines that charge customers for MHHS data, and the Excel add-in they use to pull it.",
     skills: ["C#", "ASP.NET Core", "Angular", "SQL Server", "Azure"],
+    promoted: true,
+    highlights: [
+      "Designed and built two billing engines that turn pricing rules into automated monthly billing worth tens of thousands of pounds.",
+      "Built an Office.js Excel add-in and the .NET API behind it, in production with 5 customers since 2022.",
+      "Cut legacy search times from 4 to 5 minutes to under 30 seconds by rewriting T-SQL stored procedures.",
+    ],
   },
   {
     dates: "Aug 2018 to Nov 2021",
     title: "2nd Line Support Analyst",
     company: "C&C Group",
-    summary: "Main 2nd-line support for iGT ITC. Built 20+ diagnostic and data-fix scripts, taught myself C# and SQL, and was promoted to developer.",
+    summary: "Main 2nd-line support for iGT ITC, where I taught myself C# and SQL and began fixing bugs in the codebase.",
     skills: ["SQL Server", "T-SQL", "C#"],
+    highlights: [
+      "Handled 40 to 50 tickets a week under contractual SLAs.",
+      "Built 20+ diagnostic and data-fix scripts, cutting common tickets from hours to minutes.",
+      "Ran production data fixes under strict change control: dry runs, rollback scripts and a second reviewer.",
+    ],
   },
   {
     dates: "Jun 2012 to Aug 2018",
     title: "Senior Technical Support Analyst",
     company: "Viewpoint",
-    summary: "Owned the hardest escalations on a cloud collaboration platform for UK construction, and coached 7 of the team's 10 analysts.",
+    summary: "Supported a cloud collaboration platform for UK construction firms, in a team handling 100+ tickets a day.",
     skills: ["Escalations", "Coaching", "Bug triage"],
+    highlights: [
+      "Owned the hardest escalations, debugging through the application and its logs.",
+      "Coached 7 of the team's 10 analysts on the most complex areas of the product.",
+      "Represented support at the weekly bug triage with the Head of Support and the developers.",
+    ],
   },
 ];
 
-export const projects: { title: string; summary: string; skills: string[]; href?: string }[] = [
+export const projects: { title: string; summary: string; skills: string[]; href?: string; featured?: boolean }[] = [
   {
     title: "Billing engines",
-    summary: "Unity DIP and Vault turn pricing rules into automated monthly billing, reconciled to the byte before go-live.",
+    summary: "Unity DIP and Vault charge customers for their use of MHHS data. I designed the SQL Server schema, the billing calculations and the Azure Function that runs them, and proved every bill against a stakeholder-signed reference calculator before go-live.",
     skills: ["C#", "EF Core", "Azure Functions", "KQL"],
+    featured: true,
   },
   {
     title: "Excel add-in",
-    summary: "Pulls supply-point data straight into Excel on both Edge and IE11 engines. In production with 5 customers since 2022.",
+    summary: "Customers pick lists of meter points and pull supply-point data straight into Excel. I built the Office.js task pane and the .NET API behind it, and rewrote it for IE11-based Excel when QA found the gap.",
     skills: ["Office.js", "jQuery", ".NET"],
+    featured: true,
   },
   {
     title: "ADHD home hub",

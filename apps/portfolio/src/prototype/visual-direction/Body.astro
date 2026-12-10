@@ -1,6 +1,9 @@
 ---
-/** PROTOTYPE: the shared body under either hero. About, experience timeline, tilting glass project cards, contact links. */
+/** PROTOTYPE: the shared body under either hero. About, experience timeline with highlights, featured and smaller tilting glass project cards, contact links. */
 import { about, contacts, experiences, projects } from "./content";
+
+const featured = projects.filter((p) => p.featured);
+const others = projects.filter((p) => !p.featured);
 ---
 
 <main class="body">
@@ -13,20 +16,36 @@ import { about, contacts, experiences, projects } from "./content";
     <h2 id="experience-h">Experience</h2>
     <ol class="timeline">
       {experiences.map((x, i) => (
-        <li class:list={{ now: i === 0 }}>
-          <p class="dates">{x.dates}</p>
-          <h3>{x.title} <span>at {x.company}</span></h3>
-          <p>{x.summary}</p>
-          <ul class="chips">{x.skills.map((s) => <li>{s}</li>)}</ul>
-        </li>
+        <>
+          <li class:list={{ now: i === 0 }}>
+            <p class="dates">{x.dates}</p>
+            <h3>{x.title} <span>at {x.company}</span></h3>
+            <p>{x.summary}</p>
+            <details>
+              <summary>Highlights</summary>
+              <ul class="highlights">{x.highlights.map((h) => <li>{h}</li>)}</ul>
+            </details>
+            <ul class="chips">{x.skills.map((s) => <li>{s}</li>)}</ul>
+          </li>
+          {x.promoted && <li class="promo">Promoted</li>}
+        </>
       ))}
     </ol>
   </section>
 
   <section id="projects" class="wide" aria-labelledby="projects-h">
     <h2 id="projects-h">Projects</h2>
+    <div class="cards featured">
+      {featured.map((p) => (
+        <article class="card">
+          <h3>{p.title}</h3>
+          <p>{p.summary}</p>
+          <ul class="chips">{p.skills.map((s) => <li>{s}</li>)}</ul>
+        </article>
+      ))}
+    </div>
     <div class="cards">
-      {projects.map((p) => (
+      {others.map((p) => (
         <article class="card">
           <h3>{p.href ? <a href={p.href}>{p.title}</a> : p.title}</h3>
           <p>{p.summary}</p>
@@ -91,6 +110,14 @@ import { about, contacts, experiences, projects } from "./content";
   .timeline > li { position: relative; }
   .timeline > li::before { content: ""; position: absolute; left: calc(var(--space) * -1 - 5px); top: 0.55rem; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
   .timeline > li.now::before { background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
+  .timeline > li.promo { align-self: start; margin: -0.75rem 0; padding: 0.1rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 0.75rem; color: var(--strong); }
+  .timeline > li.promo::before { background: var(--accent); }
+
+  details { margin-top: 0.75rem; }
+  summary { width: fit-content; color: var(--accent); font-size: 0.85rem; cursor: pointer; }
+  .highlights { margin: 0.5rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+  .highlights li::marker { color: var(--accent); }
+
   .dates { font-size: 0.8rem; font-variant-numeric: tabular-nums; margin-bottom: 0.25rem; }
 
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space); perspective: 900px; }
@@ -106,6 +133,11 @@ import { about, contacts, experiences, projects } from "./content";
     transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 0.2s ease-out;
   }
+  .cards + .cards { margin-top: var(--space); }
+  .featured { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+  .featured .card { padding: calc(var(--space) * 1.75); }
+  .featured h3 { font-size: 1.5rem; letter-spacing: -0.02em; }
+  .featured p { font-size: 1.05rem; }
   .card .chips { margin-top: auto; padding-top: 1rem; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 1rem 0 0; }
