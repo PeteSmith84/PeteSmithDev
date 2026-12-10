@@ -127,11 +127,13 @@ const rings = [
   .role { color: var(--accent); font-size: 0.9rem; margin: 0; }
   h1 { color: var(--strong); font-size: clamp(2.25rem, 6.5vw, 4.75rem); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; margin: var(--space) 0 0; text-wrap: balance; text-shadow: 0 0 2rem var(--bg); }
 
-  /* Phones show only the two inner rings, as in L. */
+  /* Phones show only the two inner rings, as in L, below the statement. */
   @media (max-width: 40rem) {
     nav { padding: 0.75rem var(--space); }
     .links { display: none; }
+    header { padding-bottom: var(--space); }
     .ring:nth-child(3) { display: none; }
-    .system { height: 22em; font-size: 1.6vw; }
+    /* Below the statement, not behind it: there is no room behind two lines of text. */
+    .system { grid-area: 2 / 1; height: 22em; font-size: 1.4vw; }
   }
 </style>

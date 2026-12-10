@@ -1,15 +1,14 @@
 ---
 /**
- * PROTOTYPE (issue #8), throwaway: round nine of visual directions for the Portfolio: one shared body under two heroes,
- * switchable via ?hero=F|L|FL and the floating bar; the typeface follows the hero; ?lead=teal|orange swaps the shared accent.
- * All dark: Pete is a dark mode user. Dropped variants live in history: J (5bfcd17), H, K, M, N, O, P (1fa05f2),
+ * PROTOTYPE (issue #8), throwaway: round ten of visual directions for the Portfolio: one shared body under two heroes,
+ * switchable via ?hero=FL|L and the floating bar; the typeface follows the hero; ?lead=teal|orange swaps the shared accent.
+ * All dark: Pete is a dark mode user. Dropped heroes and variants live in history: F (d8249ed), J (5bfcd17), H, K, M, N, O, P (1fa05f2),
  * A (1499208), G, I (07078e7), D, E (ec044a2), B, C (f20380c).
  * Lives only on branch prototype/visual-direction.
  */
 import Body from "../../prototype/visual-direction/Body.astro";
 import HeroBlend from "../../prototype/visual-direction/HeroBlend.astro";
 import HeroOrbit from "../../prototype/visual-direction/HeroOrbit.astro";
-import HeroSpotlight from "../../prototype/visual-direction/HeroSpotlight.astro";
 import Switcher from "../../prototype/visual-direction/Switcher.astro";
 ---
 
@@ -34,16 +33,15 @@ import Switcher from "../../prototype/visual-direction/Switcher.astro";
         --accent: #2dd4bf;
         --accent-2: #fb923c;
       }
-      :root, :root[data-hero="F"], :root[data-hero="FL"] { --font: "Geist"; }
+      :root, :root[data-hero="FL"] { --font: "Geist"; }
       :root[data-hero="L"] { --font: "Plus Jakarta Sans"; }
       :root[data-lead="orange"] { --accent: #fb923c; --accent-2: #2dd4bf; }
       body { margin: 0; background: var(--bg); }
     </style>
   </head>
   <body>
-    <div data-hero-slot="F"><HeroSpotlight /></div>
+    <div data-hero-slot="FL"><HeroBlend /></div>
     <div data-hero-slot="L" hidden><HeroOrbit /></div>
-    <div data-hero-slot="FL" hidden><HeroBlend /></div>
     <Body />
     {import.meta.env.DEV && <Switcher />}
   </body>

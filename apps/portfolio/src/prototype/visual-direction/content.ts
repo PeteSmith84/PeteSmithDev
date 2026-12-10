@@ -82,24 +82,17 @@ export interface Direction {
 
 export const directions: Direction[] = [
   {
-    key: "F",
-    name: "Spotlight statement",
+    key: "FL",
+    name: "Statement orbit",
     type: "Geist across the page",
-    lead: "Statement first: the pitch is the headline, the name sits small above it, a glass top bar",
-    motion: "The spotlight drifts on its own and follows the mouse or your finger, lighting the glass below",
+    lead: "Statement first with a glass top bar; a flatter orbit of skills turns behind the statement (below it on phones)",
+    motion: "The rings turn. The system tilts toward the mouse, or toward your finger while you drag",
   },
   {
     key: "L",
     name: "Orbit name",
     type: "Plus Jakarta Sans across the page",
     lead: "Name first: the name at the core of a tilted ring system of skills, the pitch below",
-    motion: "The rings turn. The system tilts toward the mouse, or toward your finger while you drag",
-  },
-  {
-    key: "FL",
-    name: "Statement orbit",
-    type: "Geist across the page",
-    lead: "Statement first, as in F, with a glass top bar; a flatter orbit of skills turns behind the statement",
     motion: "The rings turn. The system tilts toward the mouse, or toward your finger while you drag",
   },
 ];
