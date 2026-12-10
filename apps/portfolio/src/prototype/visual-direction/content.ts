@@ -1,57 +1,74 @@
-/** PROTOTYPE: placeholder content shared by the visual directions (issue #8). Not Pete's real history. */
+/** PROTOTYPE: content shared by the visual directions (issue #8), drafted from Pete's CV. */
 export const hero = {
   name: "Pete Smith",
-  role: "Software developer",
-  pitch: "I build fast, accessible web apps and the platforms they run on.",
+  role: "Full-stack .NET developer",
+  pitch: "I build full-stack .NET platforms for the UK energy market, and the AI agent tooling that helps build them.",
 };
+
+export const about =
+  "I'm a full-stack .NET developer at C&C Group, where I worked my way up from 2nd-line support. I taught myself C# and SQL while in support, so production issues and root causes feel like home. I've been building PCs since I was 16, and lately I write the agent skills and guardrails that keep AI-generated code on our patterns.";
 
 export const experiences = [
   {
-    dates: "2021 to now",
-    title: "Senior Developer",
-    company: "Example Co",
-    summary: "Led the move of a legacy Angular app to a typed, tested front end, and cut page load time by half.",
-    skills: ["TypeScript", "Angular", "Node.js"],
+    dates: "Nov 2021 to now",
+    title: "Developer (Full Stack)",
+    company: "C&C Group",
+    summary: "Full-stack work on two regulated UK energy-market platforms. Designed and built the billing engines that charge customers for MHHS data, and the Excel add-in they use to pull it.",
+    skills: ["C#", "ASP.NET Core", "Angular", "SQL Server", "Azure"],
   },
   {
-    dates: "2018 to 2021",
-    title: "Developer",
-    company: "Placeholder Ltd",
-    summary: "Built the customer portal and its design system, used by four product teams.",
-    skills: ["React", "Storybook", "CSS"],
+    dates: "Aug 2018 to Nov 2021",
+    title: "2nd Line Support Analyst",
+    company: "C&C Group",
+    summary: "Main 2nd-line support for iGT ITC. Built 20+ diagnostic and data-fix scripts, taught myself C# and SQL, and was promoted to developer.",
+    skills: ["SQL Server", "T-SQL", "C#"],
   },
   {
-    dates: "2015 to 2018",
-    title: "Junior Developer",
-    company: "Sample Studio",
-    summary: "Shipped marketing sites and internal tools, and set up the team's first CI pipeline.",
-    skills: ["JavaScript", "PHP", "Jenkins"],
+    dates: "Jun 2012 to Aug 2018",
+    title: "Senior Technical Support Analyst",
+    company: "Viewpoint",
+    summary: "Owned the hardest escalations on a cloud collaboration platform for UK construction, and coached 7 of the team's 10 analysts.",
+    skills: ["Escalations", "Coaching", "Bug triage"],
   },
 ];
 
-export const projects = [
+export const projects: { title: string; summary: string; skills: string[]; href?: string }[] = [
+  {
+    title: "Billing engines",
+    summary: "Unity DIP and Vault turn pricing rules into automated monthly billing, reconciled to the byte before go-live.",
+    skills: ["C#", "EF Core", "Azure Functions", "KQL"],
+  },
+  {
+    title: "Excel add-in",
+    summary: "Pulls supply-point data straight into Excel on both Edge and IE11 engines. In production with 5 customers since 2022.",
+    skills: ["Office.js", "jQuery", ".NET"],
+  },
+  {
+    title: "ADHD home hub",
+    summary: "A calm, single place to organise the day and stay focused, built agentically with Claude.",
+    skills: ["React", "Claude"],
+  },
+  {
+    title: "Home lab",
+    summary: "Self-hosted Docker services behind an Nginx reverse proxy, with n8n and Obsidian integrations in progress.",
+    skills: ["Docker", "Nginx", "n8n"],
+  },
   {
     title: "PeteSmithDev",
-    summary: "This site: an Astro monorepo with a shared Design System, self-hosted on a VPS behind nginx.",
+    summary: "This site: an Astro monorepo with a shared Design System, self-hosted behind a Cloudflare Tunnel.",
     skills: ["Astro", "Tailwind", "Docker"],
     href: "https://github.com/PeteSmith84/PeteSmithDev",
   },
-  {
-    title: "Placeholder project",
-    summary: "A small tool that does one useful thing well. Stands in for a real project.",
-    skills: ["Python", "uv", "SQLite"],
-    href: "#",
-  },
-  {
-    title: "Another placeholder",
-    summary: "An experiment with a short write-up. Stands in for a real project.",
-    skills: ["Go", "WebSockets"],
-    href: "#",
-  },
 ];
 
-/** Every skill once, for directions that show them together. */
-export const skills = [...new Set([...experiences, ...projects].flatMap((x) => x.skills))];
+/** Orbit order: the first 7 fill the two inner rings, which are all phones show. */
+export const skills = ["C#", ".NET", "Angular", "SQL Server", "Azure", "TypeScript", "ASP.NET Core", "EF Core", "Playwright", "Docker", "KQL", "Agentic AI"];
+
+export const contacts = [
+  { label: "GitHub", href: "https://github.com/PeteSmith84" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/peter-smith-10797732" },
+  { label: "Email", href: "mailto:pete@petesmith.dev" },
+];
 
 export const palette = "Shared: slate greys (#070b14 base, #0f172a surface, #94a3b8 text, #f1f5f9 strong), teal #2dd4bf and orange #fb923c; the toggle swaps which leads";
 
@@ -59,23 +76,23 @@ export interface Direction {
   key: string;
   name: string;
   type: string;
-  spacing: string;
+  lead: string;
   motion: string;
 }
 
 export const directions: Direction[] = [
   {
     key: "F",
-    name: "Dark product",
-    type: "Geist for text, Geist Mono for dates and chips",
-    spacing: "Centred and focused: glass top bar, big centred statement, a timeline, a grid of glass project cards",
-    motion: "The spotlight drifts on its own; it follows the mouse or your finger. Project cards tilt toward the pointer",
+    name: "Spotlight statement",
+    type: "Geist across the page",
+    lead: "Statement first: the pitch is the headline, the name sits small above it, a glass top bar",
+    motion: "The spotlight drifts on its own and follows the mouse or your finger, lighting the glass below",
   },
   {
     key: "L",
-    name: "Orbit",
-    type: "Plus Jakarta Sans, bold tight name, regular body",
-    spacing: "Centred: the name at the core of a tilted ring system, skills as glass pills in orbit, then centred glass cards",
+    name: "Orbit name",
+    type: "Plus Jakarta Sans across the page",
+    lead: "Name first: the name at the core of a tilted ring system of skills, the pitch below",
     motion: "The rings turn. The system tilts toward the mouse, or toward your finger while you drag",
   },
 ];
