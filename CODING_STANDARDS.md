@@ -1,0 +1,17 @@
+# Coding Standards
+
+Judgement calls the reviewer applies. Settled here so they are not raised again; change this file to reopen one.
+
+## Tests
+
+- A test compares a computed value against the Design Token's value read from `tokens.css`, the way the blur test does. "Is set at all" checks (`not none`, `toBeTruthy`) pass on wrong values.
+- Each app keeps its own Playwright config, axe block and smoke helpers. Copying between the two apps is accepted; a shared helper would be a third package.
+
+## Showcase
+
+- Group headings live in `index.astro` and drawings in `TokenPreview.astro`: a new namespace needs both, as two separate edits.
+- A token in a known namespace may have no drawing when one would only repeat its value or needs motion; its name and value are still listed. The unknown-namespace fallback stays so every token is listed.
+- Headings name what the tokens are for (Type, Widths, Tilt angle), not the Tailwind namespace.
+- The glass card's `used` list names what makes the card glass, not every token it reads. Its 3deg X tilt is a resting pose; previews show the token's maximum.
+- Width rulers are capped at the viewport, so nothing scrolls sideways at 390px.
+- The Section in the Components group keeps its own padding and centred text: the Showcase shows a Component as it is.

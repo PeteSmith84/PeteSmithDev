@@ -24,7 +24,12 @@ const sample = "I build full-stack .NET platforms.";
 {kind === "radius" && <div class="h-6 w-8 border border-line bg-surface" style={`border-radius: var(${name})`} />}
 {kind === "blur" && (
   <div class="stripes relative h-6 w-8 overflow-hidden rounded-chip">
-    <div class="absolute inset-y-0 right-0 left-2/5 border-l border-edge bg-glass" style={`backdrop-filter: blur(var(${name}))`} />
+    <div data-token={name} class="absolute inset-y-0 right-0 left-2/5 border-l border-edge bg-glass" style={`backdrop-filter: blur(var(${name}))`} />
+  </div>
+)}
+{(kind === "rotate" || kind === "perspective") && (
+  <div data-token={name} class="perspective-tilt">
+    <div class="h-6 w-8 rounded-card border border-edge bg-glass rotate-x-tilt -rotate-y-tilt" />
   </div>
 )}
 {kind === "inset-shadow" && <div class="h-6 w-8 rounded-card border border-edge bg-glass" style={`box-shadow: var(${name})`} />}
