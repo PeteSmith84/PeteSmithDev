@@ -1,6 +1,12 @@
 ---
-import { Section } from "@petesmith84/design-system";
+import { getCollection } from "astro:content";
+import { Card, Section } from "@petesmith84/design-system";
 import "../styles/global.css";
+
+const experience = (await getCollection("experience")).sort((a, b) => b.data.start.getTime() - a.data.start.getTime());
+const projects = (await getCollection("projects")).sort((a, b) => a.data.title.localeCompare(b.data.title));
+// en-US: en-GB abbreviates September as "Sept", unlike every other month.
+const monthYear = (date: Date) => date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
 <html lang="en">
@@ -14,6 +20,35 @@ import "../styles/global.css";
       <h1 class="sr-only">Pete Smith</h1>
       <Section id="hello" title="Hello">
         <p>Hello from the Design System.</p>
+      </Section>
+      <Section id="experience" title="Experience">
+        <ul class="mx-auto flex max-w-column flex-col gap-2 px-2">
+          {experience.map(({ data }) => (
+            <li>
+              <Card title={data.role} meta={`${data.organisation} · ${monthYear(data.start)} to ${data.end ? monthYear(data.end) : "present"}`}>
+                <ul class="list-disc pl-2">
+                  {data.highlights.map((highlight) => <li>{highlight}</li>)}
+                </ul>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section id="projects" title="Projects">
+        <ul class="mx-auto grid max-w-grid gap-2 px-2 md:grid-cols-2">
+          {projects.map(({ data }) => (
+            <li>
+              <Card title={data.title} tags={data.tech}>
+                <p>{data.summary}</p>
+                {data.links.length > 0 && (
+                  <ul class="flex flex-wrap gap-x-2">
+                    {data.links.map((link) => <li><a class="text-accent underline" href={link.url}>{link.label}</a></li>)}
+                  </ul>
+                )}
+              </Card>
+            </li>
+          ))}
+        </ul>
       </Section>
     </main>
   </body>

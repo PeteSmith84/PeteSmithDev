@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readdirSync } from "node:fs";
 
 test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violations", async ({ page, baseURL }) => {
   const foreignRequests: string[] = [];
@@ -23,6 +24,16 @@ test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violatio
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(results.violations).toEqual([]);
+});
+
+test("Portfolio shows one Card per experience and project content file", async ({ page }) => {
+  await page.goto("/");
+
+  for (const [name, folder] of [["Experience", "experience"], ["Projects", "projects"]]) {
+    const files = readdirSync(new URL(`../src/content/${folder}/`, import.meta.url));
+    expect(files.length).toBeGreaterThan(0);
+    await expect(page.getByRole("region", { name }).getByRole("article")).toHaveCount(files.length);
+  }
 });
 
 test("Portfolio fits a 390px phone without sideways scroll", async ({ page }) => {
