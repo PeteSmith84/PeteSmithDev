@@ -8,12 +8,14 @@ const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/d
 const accentHex = tokensCss.match(/--color-accent:\s*#(\w{6});/)![1];
 const accent = `rgb(${accentHex.match(/../g)!.map((pair) => parseInt(pair, 16)).join(", ")})`;
 
+// No test sends a hit to Cloudflare.
+test.beforeEach(({ page }) => page.route(beacon, (route) => route.abort()));
+
 test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violations", async ({ page, baseURL }) => {
   const foreignRequests: string[] = [];
   page.on("request", (request) => {
     if (!request.url().startsWith(baseURL!)) foreignRequests.push(request.url());
   });
-  await page.route(beacon, (route) => route.abort());
   await page.goto("/");
 
   const section = page.getByRole("region", { name: "About" });
@@ -67,6 +69,21 @@ test("Header nav moves focus and scroll to each section by keyboard, with a visi
     const heading = (await section.getByRole("heading", { level: 2 }).boundingBox())!;
     expect(heading.y).toBeGreaterThanOrEqual(headerBottom.y + headerBottom.height);
     await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
+  }
+});
+
+test("Sticky header never covers a focused link when tabbing backwards", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 400 });
+  await page.goto("/");
+
+  const header = page.getByRole("banner");
+  const main = page.getByRole("main");
+  await main.getByRole("link").last().focus();
+  for (let step = 0; step < (await main.getByRole("link").count()); step++) {
+    const focused = page.locator(":focus");
+    const headerBox = (await header.boundingBox())!;
+    expect((await focused.boundingBox())!.y, await focused.textContent() ?? "").toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+    await page.keyboard.press("Shift+Tab");
   }
 });
 

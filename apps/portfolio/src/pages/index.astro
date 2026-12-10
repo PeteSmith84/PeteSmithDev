@@ -7,7 +7,7 @@ const experience = (await getCollection("experience")).sort((a, b) => b.data.sta
 const projects = (await getCollection("projects")).sort((a, b) => a.data.title.localeCompare(b.data.title));
 // en-US: en-GB abbreviates September as "Sept", unlike every other month.
 const monthYear = (date: Date) => date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
-const sections = [
+const navLinks = [
   { href: "#about", label: "About" },
   { href: "#experience", label: "Experience" },
   { href: "#projects", label: "Projects" },
@@ -24,7 +24,7 @@ const description = "Pete Smith, software engineer: experience, projects and how
 const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
-<html lang="en">
+<html lang="en" class="scroll-pt-8">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -36,7 +36,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:url" content={url} />
   </head>
   <body>
-    <Header links={sections} />
+    <Header links={navLinks} />
     <main>
       <h1 class="sr-only">Pete Smith</h1>
       <Section id="about" title="About">
@@ -80,7 +80,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
     <Footer>
       <p>© {new Date().getFullYear()} Pete Smith</p>
     </Footer>
-    <!-- shortcut: placeholder token, reports nothing until the real one from Cloudflare Web Analytics replaces it before launch. -->
+    {/* shortcut: placeholder token, reports nothing until the real one from Cloudflare Web Analytics replaces it before launch. */}
     <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "placeholder-cloudflare-web-analytics-token"}'></script>
   </body>
 </html>

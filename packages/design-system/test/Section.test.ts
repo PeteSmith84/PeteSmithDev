@@ -10,7 +10,6 @@ test("Section renders a labelled section with its heading, content and token cla
   });
 
   expect(html).toMatch(/<section[^>]*id="about"[^>]*aria-labelledby="about-heading"[^>]*tabindex="-1"/);
-  expect(html).toContain("scroll-mt-4");
   expect(html).toMatch(/<h2[^>]*id="about-heading"[^>]*>About<\/h2>/);
   expect(html).toContain("<p>Hello</p>");
   expect(html).toContain("text-ink");
