@@ -8,8 +8,8 @@ const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/d
 const accentHex = tokensCss.match(/--color-accent:\s*#(\w{6});/)![1];
 const accent = `rgb(${accentHex.match(/../g)!.map((pair) => parseInt(pair, 16)).join(", ")})`;
 
-// No test sends a hit to Cloudflare.
-test.beforeEach(({ page }) => page.route(beacon, (route) => route.abort()));
+// Smoke tests stay offline: every off-site request, the analytics beacon included, is aborted.
+test.beforeEach(({ page, baseURL }) => page.route((url) => !url.href.startsWith(baseURL!), (route) => route.abort()));
 
 test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violations", async ({ page, baseURL }) => {
   const foreignRequests: string[] = [];
@@ -72,18 +72,21 @@ test("Header nav moves focus and scroll to each section by keyboard, with a visi
   }
 });
 
-test("Sticky header never covers a focused link when tabbing backwards", async ({ page }) => {
+test("Sticky header never covers a focused element, tabbing forwards or backwards", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 400 });
   await page.goto("/");
 
   const header = page.getByRole("banner");
-  const main = page.getByRole("main");
-  await main.getByRole("link").last().focus();
-  for (let step = 0; step < (await main.getByRole("link").count()); step++) {
-    const focused = page.locator(":focus");
-    const headerBox = (await header.boundingBox())!;
-    expect((await focused.boundingBox())!.y, await focused.textContent() ?? "").toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
-    await page.keyboard.press("Shift+Tab");
+  const tabbable = await page.locator("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])").count();
+  // Forwards ends on the last element, so backwards stops one short of leaving the page.
+  for (const [key, steps] of [["Tab", tabbable], ["Shift+Tab", tabbable - 1]] as const) {
+    for (let step = 0; step < steps; step++) {
+      await page.keyboard.press(key);
+      const focused = page.locator(":focus");
+      if (await header.locator(":focus").count()) continue;
+      const headerBox = (await header.boundingBox())!;
+      expect((await focused.boundingBox())!.y, await focused.textContent() ?? "").toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+    }
   }
 });
 
@@ -106,6 +109,11 @@ test("Portfolio head carries its title, description and Open Graph tags", async 
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://petesmith.dev/");
+});
+
+test("Built Portfolio HTML carries no source comments", () => {
+  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+  expect(html.match(/<!--.*?-->/gs) ?? []).toEqual([]);
 });
 
 test("Portfolio fits a 390px phone without sideways scroll", async ({ page }) => {
