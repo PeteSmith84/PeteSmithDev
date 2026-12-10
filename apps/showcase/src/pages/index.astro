@@ -1,0 +1,85 @@
+---
+import { Section } from "@petesmith84/design-system";
+import tokensCss from "@petesmith84/design-system/tokens.css?raw";
+import Specimen from "../components/Specimen.astro";
+import TokenPreview from "../components/TokenPreview.astro";
+import "../styles/global.css";
+
+/** Token groups in page order: heading, and whether previews sit beside the name (rows) or above it (cards). */
+const groups: Record<string, { title: string; layout: "rows" | "cards" }> = {
+  color: { title: "Colour", layout: "cards" },
+  font: { title: "Font", layout: "rows" },
+  text: { title: "Type", layout: "rows" },
+  tracking: { title: "Tracking", layout: "rows" },
+  spacing: { title: "Spacing", layout: "rows" },
+  container: { title: "Widths", layout: "rows" },
+  radius: { title: "Radius", layout: "cards" },
+  blur: { title: "Blur", layout: "cards" },
+  "inset-shadow": { title: "Inset shadow", layout: "cards" },
+};
+
+const tokens = [...tokensCss.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => ({
+  name,
+  value,
+  namespace: Object.keys(groups).find((key) => name === `--${key}` || name.startsWith(`--${key}-`)) ?? "other",
+}));
+const namespaces = [...new Set(tokens.map((token) => token.namespace))];
+const values = Object.fromEntries(tokens.map((token) => [token.name, token.value]));
+const spacingRem = parseFloat(values["--spacing"]);
+const halfSteps = [1, 2, 2.5, 3, 4, 6, 8, 10];
+const rowColumns = "sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-2";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design System Showcase</title>
+  </head>
+  <body>
+    <main class="mx-auto flex max-w-grid flex-col gap-6 px-2 pt-6 pb-8">
+      <header class="flex flex-col gap-1">
+        <h1 class="text-display tracking-display font-semibold text-strong">Showcase</h1>
+        <p>Every Design Token in tokens.css and every Component of the Design System behind petesmith.dev</p>
+      </header>
+
+      <Specimen values={values} />
+
+      {namespaces.map((namespace) => {
+        const group = groups[namespace] ?? { title: namespace, layout: "rows" };
+        return (
+          <section aria-labelledby={`${namespace}-tokens`} class="flex flex-col gap-0.5">
+            <h2 id={`${namespace}-tokens`} class="text-title font-semibold text-strong">{group.title}</h2>
+            <ul class:list={["border-t border-line pt-1", group.layout === "cards" ? "grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2" : "flex flex-col gap-2"]}>
+              {tokens.filter((token) => token.namespace === namespace).map(({ name, value }) => (
+                <li class:list={["grid grid-cols-[minmax(0,1fr)] content-start gap-1", group.layout === "rows" && [rowColumns, "sm:items-baseline"]]}>
+                  {group.layout === "cards" && <TokenPreview name={name} namespace={namespace} />}
+                  <div class="font-mono text-meta">
+                    <code class="block text-strong">{name}</code>
+                    {value}
+                  </div>
+                  {group.layout === "rows" && <TokenPreview name={name} namespace={namespace} />}
+                </li>
+              ))}
+              {namespace === "spacing" && halfSteps.map((step) => (
+                <li class:list={["grid grid-cols-[minmax(0,1fr)] gap-1 font-mono text-meta sm:items-center", rowColumns]}>
+                  <span><span class="text-strong">p-{step}</span> · {step * spacingRem}rem</span>
+                  <div class="ruler" style={`width: calc(var(--spacing) * ${step})`} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+
+      <section aria-labelledby="components" class="flex flex-col gap-1">
+        <h2 id="components" class="text-title font-semibold text-strong">Components</h2>
+        <div class="border-t border-line">
+          <Section id="section" title="Section">
+            <p class="text-center">The Design System Section, with its slot content</p>
+          </Section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

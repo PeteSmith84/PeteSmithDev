@@ -5,10 +5,11 @@
   "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "pnpm --filter portfolio dev",
+    "showcase": "pnpm --filter showcase dev --open",
     "build": "pnpm --filter portfolio build",
     "check": "pnpm -r check",
     "test": "pnpm -r test",
-    "smoke": "pnpm --filter portfolio smoke",
+    "smoke": "pnpm -r smoke",
     "verify": "pnpm check && pnpm test && pnpm smoke"
   }
 }

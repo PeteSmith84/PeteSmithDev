@@ -1,9 +1,71 @@
-/* Placeholder Design Tokens: real values come from the visual-direction prototype. */
+/* Design Tokens from the chosen visual direction (#8): dark only. */
 @source "./";
 
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+}
+
 @theme static {
-  --color-surface: #ffffff;
-  --color-ink: #1a1a1a;
-  --text-heading: 2rem;
-  --spacing-section: 4rem;
+  --color-page: #070b14;
+  --color-surface: #0f172a;
+  --color-line: #1e293b;
+  --color-ink: #94a3b8;
+  --color-strong: #f1f5f9;
+  --color-accent: #2dd4bf;
+  --color-accent-2: #fb923c;
+  --color-glass: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  --color-edge: rgb(255 255 255 / 0.08);
+
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --text-display: clamp(2.25rem, 6.5vw, 4.75rem);
+  --text-display--line-height: 1.05;
+  --text-invite: clamp(2rem, 5vw, 3rem);
+  --text-feature: 1.5rem;
+  --text-lead: clamp(1.15rem, 2.2vw, 1.4rem);
+  --text-lead--line-height: 1.55;
+  --text-title: 1.1rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+  --text-meta: 0.85rem;
+  --text-label: 0.8rem;
+  --text-chip: 0.75rem;
+  --tracking-display: -0.04em;
+  --tracking-label: 0.2em;
+
+  /* One step is 1.5rem; numeric utilities count half steps, so p-2 is one step and p-8 is four. */
+  --spacing: 0.75rem;
+  --spacing-section: 3rem;
+  --container-column: 44rem;
+  --container-grid: 68rem;
+
+  --radius-chip: 0.375rem;
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+
+  --blur-card: 20px;
+  --blur-bar: 16px;
+  --blur-pill: 10px;
+  --inset-shadow-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-page);
+    color: var(--color-ink);
+  }
 }
