@@ -19,3 +19,7 @@ Judgement calls the reviewer applies. Settled here so they are not raised again;
 ## Content
 
 - A URL field in a content schema names its protocols (`z.url({ protocol: /^https?$/ })`), so a `javascript:` link fails the build.
+
+## Review
+
+- A `shortcut:` comment is an accepted limit. Report it only when the condition it names for upgrading has been met.

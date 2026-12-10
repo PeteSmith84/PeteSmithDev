@@ -1,0 +1,10 @@
+---
+/** An accent text link with a visible keyboard focus ring, styled only through Design Tokens. */
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a href={href} class="rounded-chip text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><slot /></a>

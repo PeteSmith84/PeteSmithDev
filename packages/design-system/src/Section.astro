@@ -9,7 +9,8 @@ const { id, title } = Astro.props;
 const headingId = `${id}-heading`;
 ---
 
-<section id={id} aria-labelledby={headingId} class="text-ink py-section">
+{/* tabindex -1: an in-page link moves focus here, so the next Tab starts inside the section. */}
+<section id={id} aria-labelledby={headingId} tabindex="-1" class="text-ink py-section outline-none">
   <h2 id={headingId} class="text-label text-accent font-semibold uppercase tracking-label text-center mb-3">{title}</h2>
   <slot />
 </section>

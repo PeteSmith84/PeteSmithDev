@@ -1,6 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const beacon = "https://static.cloudflareinsights.com/beacon.min.js";
+const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/design-system/tokens.css")), "utf8");
+const accentHex = tokensCss.match(/--color-accent:\s*#(\w{6});/)![1];
+const accent = `rgb(${accentHex.match(/../g)!.map((pair) => parseInt(pair, 16)).join(", ")})`;
+
+// Smoke tests stay offline: every off-site request, the analytics beacon included, is aborted.
+test.beforeEach(({ page, baseURL }) => page.route((url) => !url.href.startsWith(baseURL!), (route) => route.abort()));
 
 test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violations", async ({ page, baseURL }) => {
   const foreignRequests: string[] = [];
@@ -9,7 +18,7 @@ test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violatio
   });
   await page.goto("/");
 
-  const section = page.getByRole("region", { name: "Hello" });
+  const section = page.getByRole("region", { name: "About" });
   await expect(section).toBeVisible();
   await expect(section).toHaveCSS("padding-top", "48px");
   await expect(page.locator("html")).toHaveCSS("background-color", "rgb(7, 11, 20)");
@@ -18,7 +27,9 @@ test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violatio
     return [...document.fonts].some((font) => font.family === "Geist" && font.status === "loaded");
   });
   expect(geistLoaded).toBe(true);
-  expect(foreignRequests).toEqual([]);
+  // The analytics beacon is the only off-site request.
+  expect(foreignRequests).toEqual([beacon]);
+  await expect(page.locator(`script[src="${beacon}"]`)).toHaveAttribute("data-cf-beacon", /"token":/);
 
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -34,6 +45,75 @@ test("Portfolio shows one Card per experience and project content file", async (
     expect(files.length).toBeGreaterThan(0);
     await expect(page.getByRole("region", { name }).getByRole("article")).toHaveCount(files.length);
   }
+});
+
+test("Header nav moves focus and scroll to each section by keyboard, with a visible focus ring", async ({ page }) => {
+  // 320px, the WCAG reflow width, wraps the header to its tallest.
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+
+  const links = page.getByRole("navigation", { name: "Sections" }).getByRole("link");
+  const sections = ["About", "Experience", "Projects", "Contact"];
+  await expect(links).toHaveText(sections);
+  for (const name of sections) {
+    const link = links.filter({ hasText: name });
+    await link.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(link).toHaveCSS("outline-color", accent);
+    await page.keyboard.press("Enter");
+
+    const section = page.getByRole("region", { name });
+    await expect(section).toBeFocused();
+    const headerBottom = (await page.getByRole("banner").boundingBox())!;
+    const heading = (await section.getByRole("heading", { level: 2 }).boundingBox())!;
+    expect(heading.y).toBeGreaterThanOrEqual(headerBottom.y + headerBottom.height);
+    await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
+  }
+});
+
+test("Sticky header never covers a focused element, tabbing forwards or backwards", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 400 });
+  await page.goto("/");
+
+  const header = page.getByRole("banner");
+  const tabbable = await page.locator("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])").count();
+  // Forwards ends on the last element, so backwards stops one short of leaving the page.
+  for (const [key, steps] of [["Tab", tabbable], ["Shift+Tab", tabbable - 1]] as const) {
+    for (let step = 0; step < steps; step++) {
+      await page.keyboard.press(key);
+      const focused = page.locator(":focus");
+      if (await header.locator(":focus").count()) continue;
+      const headerBox = (await header.boundingBox())!;
+      expect((await focused.boundingBox())!.y, await focused.textContent() ?? "").toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+    }
+  }
+});
+
+test("Contact links point at Pete's email, GitHub and LinkedIn", async ({ page }) => {
+  await page.goto("/");
+
+  const contact = page.getByRole("region", { name: "Contact" });
+  await expect(contact.getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:hello@petesmith.dev");
+  await expect(contact.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/PeteSmith84");
+  await expect(contact.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /^https:\/\/www\.linkedin\.com\/in\//);
+});
+
+test("Portfolio head carries its title, description and Open Graph tags", async ({ page }) => {
+  await page.goto("/");
+
+  const description = "Pete Smith, software engineer: experience, projects and how to get in touch.";
+  await expect(page).toHaveTitle("Pete Smith");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Pete Smith");
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://petesmith.dev/");
+});
+
+test("Built Portfolio HTML carries no source comments", () => {
+  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+  expect(html.match(/<!--.*?-->/gs) ?? []).toEqual([]);
 });
 
 test("Portfolio fits a 390px phone without sideways scroll", async ({ page }) => {

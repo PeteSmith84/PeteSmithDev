@@ -3,5 +3,15 @@
     "commit": "",
     "pr": "",
     "sessionUrl": false
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git checkout -p:*)",
+      "Bash(git checkout --:*)",
+      "Bash(git restore .:*)",
+      "PowerShell(git checkout -p:*)",
+      "PowerShell(git checkout --:*)",
+      "PowerShell(git restore .:*)"
+    ]
   }
 }
