@@ -2,7 +2,7 @@
 export const hero = {
   name: "Pete Smith",
   role: "Full-stack .NET developer",
-  pitch: "I build full-stack .NET platforms for the UK energy market, and the AI agent tooling that helps build them.",
+  pitch: "I build full-stack .NET platforms.",
 };
 
 export const about =
@@ -93,6 +93,13 @@ export const directions: Direction[] = [
     name: "Orbit name",
     type: "Plus Jakarta Sans across the page",
     lead: "Name first: the name at the core of a tilted ring system of skills, the pitch below",
+    motion: "The rings turn. The system tilts toward the mouse, or toward your finger while you drag",
+  },
+  {
+    key: "FL",
+    name: "Statement orbit",
+    type: "Geist across the page",
+    lead: "Statement first, as in F, with a glass top bar; a flatter orbit of skills turns behind the statement",
     motion: "The rings turn. The system tilts toward the mouse, or toward your finger while you drag",
   },
 ];

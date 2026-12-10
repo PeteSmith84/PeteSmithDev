@@ -1,0 +1,137 @@
+---
+/** PROTOTYPE hero FL: F's statement-first layout and glass top bar, with a flatter orbit of skills turning behind the statement. */
+import { hero, skills } from "./content";
+
+const rings = [
+  { r: 22, skills: skills.slice(0, 3), secs: 60 },
+  { r: 29, skills: skills.slice(3, 7), secs: 90 },
+  { r: 36, skills: skills.slice(7, 12), secs: 130 },
+];
+---
+
+<div class="blend">
+  <div class="glow" aria-hidden="true"></div>
+
+  <nav aria-label="Sections">
+    <span class="brand">{hero.name}</span>
+    <span class="links">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </span>
+  </nav>
+
+  <header>
+    <div class="system" aria-hidden="true">
+      <div class="stage">
+        {rings.map((ring) => (
+          <div class="ring" style={`--r: ${ring.r}em; --secs: ${ring.secs}s`}>
+            {ring.skills.map((s, i) => (
+              <span class="moon" style={`--a: ${(360 / ring.skills.length) * i + ring.r * 7}deg`}><span>{s}</span></span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="core">
+      <p class="role">{hero.name} · {hero.role}</p>
+      <h1>{hero.pitch}</h1>
+    </div>
+  </header>
+</div>
+
+<script>
+  const blend = document.querySelector<HTMLElement>(".blend")!;
+
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let target = { x: 0, y: 0 };
+    let tx = 74;
+    let ty = 0;
+    const aim = (cx: number, cy: number) => (target = { x: cx / innerWidth - 0.5, y: cy / innerHeight - 0.5 });
+    addEventListener("pointermove", (e) => e.pointerType === "mouse" && aim(e.clientX, e.clientY));
+    addEventListener("touchmove", (e) => aim(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+
+    const frame = () => {
+      tx += (74 + target.y * 10 - tx) * 0.05;
+      ty += (target.x * 16 - ty) * 0.05;
+      blend.style.setProperty("--tx", `${tx}deg`);
+      blend.style.setProperty("--ty", `${ty}deg`);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+</script>
+
+<style>
+  .blend {
+    --space: 1.5rem;
+    --tx: 74deg;
+    --ty: 0deg;
+    --ring: color-mix(in srgb, var(--accent) 24%, transparent);
+
+    color: var(--text);
+    font-family: var(--font), system-ui, sans-serif;
+    overflow-x: clip;
+  }
+
+  .glow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(48rem circle at 50% 28%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+  }
+
+  nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space);
+    padding: 1rem calc(var(--space) * 2);
+    background: color-mix(in srgb, var(--surface) 45%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .brand { color: var(--strong); font-weight: 600; white-space: nowrap; }
+  .links { display: flex; flex-wrap: wrap; justify-content: end; gap: 0.5rem var(--space); }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--strong); }
+
+  header { display: grid; justify-items: center; text-align: center; padding: calc(var(--space) * 5) var(--space) calc(var(--space) * 5); }
+  .system, .core { grid-area: 1 / 1; }
+  .system { width: 100%; height: 34em; font-size: min(1rem, 1.35vw); perspective: 1400px; }
+  .stage { position: relative; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(var(--tx)) rotateY(var(--ty)); }
+  .ring { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border: 1px solid var(--ring); border-radius: 50%; transform-style: preserve-3d; animation: spin var(--secs) linear infinite; }
+  .moon { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1)); }
+  .moon span {
+    display: block;
+    translate: -50% -50%;
+    transform: rotateY(calc(var(--ty) * -1)) rotateX(calc(var(--tx) * -1));
+    white-space: nowrap;
+    padding: 0.25rem 0.8rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 45%, transparent);
+    backdrop-filter: blur(10px);
+    color: var(--text);
+    font-size: clamp(0.65rem, 1.6vw, 0.8rem);
+    animation: spin var(--secs) linear infinite reverse;
+  }
+  @keyframes spin { to { rotate: 360deg; } }
+  @media (prefers-reduced-motion: reduce) { .ring, .moon span { animation: none; } }
+
+  .core { align-self: center; z-index: 1; max-width: 48rem; }
+  .role { color: var(--accent); font-size: 0.9rem; margin: 0; }
+  h1 { color: var(--strong); font-size: clamp(2.25rem, 6.5vw, 4.75rem); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; margin: var(--space) 0 0; text-wrap: balance; text-shadow: 0 0 2rem var(--bg); }
+
+  /* Phones show only the two inner rings, as in L. */
+  @media (max-width: 40rem) {
+    nav { padding: 0.75rem var(--space); }
+    .links { display: none; }
+    .ring:nth-child(3) { display: none; }
+    .system { height: 22em; font-size: 1.6vw; }
+  }
+</style>
