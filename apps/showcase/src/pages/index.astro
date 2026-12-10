@@ -16,6 +16,11 @@ const groups: Record<string, { title: string; layout: "rows" | "cards" }> = {
   radius: { title: "Radius", layout: "cards" },
   blur: { title: "Blur", layout: "cards" },
   "inset-shadow": { title: "Inset shadow", layout: "cards" },
+  rotate: { title: "Tilt angle", layout: "cards" },
+  perspective: { title: "Perspective", layout: "cards" },
+  "transition-duration": { title: "Duration", layout: "rows" },
+  ease: { title: "Easing", layout: "rows" },
+  orbit: { title: "Orbit", layout: "rows" },
 };
 
 const tokens = [...tokensCss.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => ({

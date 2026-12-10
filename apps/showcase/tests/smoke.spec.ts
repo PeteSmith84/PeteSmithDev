@@ -41,3 +41,20 @@ test("Showcase fits a 390px phone without sideways scroll", async ({ page }) => 
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+test("Showcase tilt previews apply the tilt tokens through their Tailwind utilities", async ({ page }) => {
+  await page.goto("/");
+
+  const value = (name: string) => tokens.find((token) => token.name === name)!.value;
+  await expect(page.locator('[data-token="--perspective-tilt"]')).toHaveCSS("perspective", value("--perspective-tilt"));
+
+  const box = page.locator('[data-token="--rotate-tilt"] > div');
+  const tilted = await box.evaluate((element, angle) => {
+    const probe = element.cloneNode() as HTMLElement;
+    probe.removeAttribute("class");
+    probe.style.transform = `rotateX(${angle}) rotateY(-${angle})`;
+    document.body.append(probe);
+    return getComputedStyle(probe).transform;
+  }, value("--rotate-tilt"));
+  await expect(box).toHaveCSS("transform", tilted);
+});
