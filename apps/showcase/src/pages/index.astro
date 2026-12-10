@@ -27,6 +27,7 @@ const namespaces = [...new Set(tokens.map((token) => token.namespace))];
 const values = Object.fromEntries(tokens.map((token) => [token.name, token.value]));
 const spacingRem = parseFloat(values["--spacing"]);
 const halfSteps = [1, 2, 2.5, 3, 4, 6, 8, 10];
+const rowColumns = "sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-2";
 ---
 
 <html lang="en">
@@ -51,7 +52,7 @@ const halfSteps = [1, 2, 2.5, 3, 4, 6, 8, 10];
             <h2 id={`${namespace}-tokens`} class="text-title font-semibold text-strong">{group.title}</h2>
             <ul class:list={["border-t border-line pt-1", group.layout === "cards" ? "grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2" : "flex flex-col gap-2"]}>
               {tokens.filter((token) => token.namespace === namespace).map(({ name, value }) => (
-                <li class:list={["grid grid-cols-[minmax(0,1fr)] gap-1", group.layout === "rows" && "sm:grid-cols-[16rem_minmax(0,1fr)] sm:items-baseline sm:gap-2"]}>
+                <li class:list={["grid grid-cols-[minmax(0,1fr)] content-start gap-1", group.layout === "rows" && [rowColumns, "sm:items-baseline"]]}>
                   {group.layout === "cards" && <TokenPreview name={name} namespace={namespace} />}
                   <div class="font-mono text-meta">
                     <code class="block text-strong">{name}</code>
@@ -61,7 +62,7 @@ const halfSteps = [1, 2, 2.5, 3, 4, 6, 8, 10];
                 </li>
               ))}
               {namespace === "spacing" && halfSteps.map((step) => (
-                <li class="grid grid-cols-[minmax(0,1fr)] gap-1 font-mono text-meta sm:grid-cols-[16rem_minmax(0,1fr)] sm:items-center sm:gap-2">
+                <li class:list={["grid grid-cols-[minmax(0,1fr)] gap-1 font-mono text-meta sm:items-center", rowColumns]}>
                   <span><span class="text-strong">p-{step}</span> · {step * spacingRem}rem</span>
                   <div class="ruler" style={`width: calc(var(--spacing) * ${step})`} />
                 </li>
