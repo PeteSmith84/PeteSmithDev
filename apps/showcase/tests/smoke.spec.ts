@@ -7,12 +7,15 @@ const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/d
 const tokens = [...tokensCss.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => ({ name, value }));
 const tokenNames = tokens.map((token) => token.name);
 
-test("Showcase shows every Design Token and the Section, with no WCAG 2.2 AA violations", async ({ page }) => {
+test("Showcase shows every Design Token and Component, with no WCAG 2.2 AA violations", async ({ page }) => {
   await page.goto("/");
 
   expect(tokenNames).toContain("--color-accent");
   for (const name of tokenNames) await expect(page.locator(`code:text-is("${name}")`)).toBeVisible();
   await expect(page.getByRole("region", { name: "Section" })).toBeVisible();
+  const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Card", level: 3 }) });
+  await expect(card).toBeVisible();
+  await expect(card.getByText("Tag", { exact: true })).toBeVisible();
   const monoLoaded = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].some((font) => font.family === "Geist Mono" && font.status === "loaded");

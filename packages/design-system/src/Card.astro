@@ -1,0 +1,23 @@
+---
+/** A glass card with an h3 title, an optional meta line, slot content and Tags, styled only through Design Tokens. */
+import Tag from "./Tag.astro";
+
+interface Props {
+  title: string;
+  meta?: string;
+  tags?: string[];
+}
+
+const { title, meta, tags = [] } = Astro.props;
+---
+
+<article class="flex flex-col gap-1 rounded-card border border-edge bg-glass p-2 inset-shadow-highlight backdrop-blur-card backdrop-saturate-140">
+  <h3 class="text-feature font-semibold text-strong">{title}</h3>
+  {meta && <p class="text-meta">{meta}</p>}
+  <slot />
+  {tags.length > 0 && (
+    <ul class="flex flex-wrap gap-1">
+      {tags.map((tag) => <li><Tag>{tag}</Tag></li>)}
+    </ul>
+  )}
+</article>

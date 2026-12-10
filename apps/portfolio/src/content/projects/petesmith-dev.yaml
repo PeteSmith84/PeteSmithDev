@@ -1,0 +1,6 @@
+title: petesmith.dev
+summary: Placeholder summary of this Portfolio and the Design System behind it.
+tech: [Astro, Tailwind CSS, Playwright]
+links:
+  - label: Source on GitHub
+    url: https://github.com/PeteSmith84/PeteSmithDev
