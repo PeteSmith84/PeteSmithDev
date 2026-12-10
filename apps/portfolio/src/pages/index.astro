@@ -1,25 +1,46 @@
 ---
 import { getCollection } from "astro:content";
-import { Card, Section } from "@petesmith84/design-system";
+import { Card, Footer, Header, Link, Section } from "@petesmith84/design-system";
 import "../styles/global.css";
 
 const experience = (await getCollection("experience")).sort((a, b) => b.data.start.getTime() - a.data.start.getTime());
 const projects = (await getCollection("projects")).sort((a, b) => a.data.title.localeCompare(b.data.title));
 // en-US: en-GB abbreviates September as "Sept", unlike every other month.
 const monthYear = (date: Date) => date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+const sections = [
+  { href: "#about", label: "About" },
+  { href: "#experience", label: "Experience" },
+  { href: "#projects", label: "Projects" },
+  { href: "#contact", label: "Contact" },
+];
+const contacts = [
+  { href: "mailto:hello@petesmith.dev", label: "Email" },
+  { href: "https://github.com/PeteSmith84", label: "GitHub" },
+  // shortcut: placeholder until Pete's profile URL is known, replace before launch (#13).
+  { href: "https://www.linkedin.com/in/", label: "LinkedIn" },
+];
+const title = "Pete Smith";
+const description = "Pete Smith, software engineer: experience, projects and how to get in touch.";
+const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pete Smith</title>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
   </head>
   <body>
+    <Header links={sections} />
     <main>
       <h1 class="sr-only">Pete Smith</h1>
-      <Section id="hello" title="Hello">
-        <p>Hello from the Design System.</p>
+      <Section id="about" title="About">
+        <p class="mx-auto max-w-column px-2">Placeholder: a short bio of Pete, a software engineer, goes here.</p>
       </Section>
       <Section id="experience" title="Experience">
         <ul class="mx-auto flex max-w-column flex-col gap-2 px-2">
@@ -42,7 +63,7 @@ const monthYear = (date: Date) => date.toLocaleDateString("en-US", { month: "sho
                 <p>{data.summary}</p>
                 {data.links.length > 0 && (
                   <ul class="flex flex-wrap gap-x-2">
-                    {data.links.map((link) => <li><a class="text-accent underline" href={link.url}>{link.label}</a></li>)}
+                    {data.links.map((link) => <li><Link href={link.url}>{link.label}</Link></li>)}
                   </ul>
                 )}
               </Card>
@@ -50,6 +71,16 @@ const monthYear = (date: Date) => date.toLocaleDateString("en-US", { month: "sho
           ))}
         </ul>
       </Section>
+      <Section id="contact" title="Contact">
+        <ul class="flex flex-wrap justify-center gap-x-2">
+          {contacts.map(({ href, label }) => <li><Link href={href}>{label}</Link></li>)}
+        </ul>
+      </Section>
     </main>
+    <Footer>
+      <p>© {new Date().getFullYear()} Pete Smith</p>
+    </Footer>
+    <!-- shortcut: placeholder token, reports nothing until the real one from Cloudflare Web Analytics replaces it before launch. -->
+    <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "placeholder-cloudflare-web-analytics-token"}'></script>
   </body>
 </html>

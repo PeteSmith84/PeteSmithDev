@@ -1,5 +1,5 @@
 ---
-import { Card, Section, Tag } from "@petesmith84/design-system";
+import { Card, Footer, Header, Link, Section, Tag } from "@petesmith84/design-system";
 import tokensCss from "@petesmith84/design-system/tokens.css?raw";
 import Specimen from "../components/Specimen.astro";
 import TokenPreview from "../components/TokenPreview.astro";
@@ -91,6 +91,15 @@ const rowColumns = "sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-2";
         </div>
         <div data-component="Tag">
           <Tag>Tag</Tag>
+        </div>
+        <div data-component="Link">
+          <Link href="#components">Link</Link>
+        </div>
+        <div data-component="Header">
+          <Header links={[{ href: "#components", label: "Components" }, { href: "#specimen-heading", label: "Glass card" }]} />
+        </div>
+        <div data-component="Footer">
+          <Footer><p>The Design System Footer, with its slot content</p></Footer>
         </div>
       </section>
     </main>

@@ -21,6 +21,7 @@ test("Showcase shows every Design Token and Component, with no WCAG 2.2 AA viola
     return [...document.fonts].some((font) => font.family === "Geist Mono" && font.status === "loaded");
   });
   expect(monoLoaded).toBe(true);
+  await expect(page.locator('script[src*="cloudflareinsights"]')).toHaveCount(0);
 
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
