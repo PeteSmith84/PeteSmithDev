@@ -1,0 +1,96 @@
+---
+/** PROTOTYPE variant J: marquee. A huge outlined name scrolling across the top, then oversized numbered rows. */
+import { experience, hero, project } from "./content";
+---
+
+<div class="kin">
+  <h1 class="marquee">
+    <span class="track">
+      <span>{hero.name}</span>
+      <span aria-hidden="true">{hero.name}</span>
+      <span aria-hidden="true">{hero.name}</span>
+      <span aria-hidden="true">{hero.name}</span>
+    </span>
+  </h1>
+
+  <header class="intro">
+    <p class="role">{hero.role}</p>
+    <p class="pitch">{hero.pitch}</p>
+    <nav aria-label="Sections">
+      <a href="#j-experience">Experience</a>
+      <a href="#j-projects">Projects</a>
+    </nav>
+  </header>
+
+  <section id="j-experience" class="row" aria-labelledby="j-experience-h">
+    <p class="num" aria-hidden="true">01</p>
+    <div>
+      <h2 id="j-experience-h">Experience / {experience.dates}</h2>
+      <h3>{experience.title}, {experience.company}</h3>
+      <p>{experience.summary}</p>
+      <ul>{experience.skills.map((s) => <li>{s}</li>)}</ul>
+    </div>
+  </section>
+
+  <section id="j-projects" class="row" aria-labelledby="j-projects-h">
+    <p class="num" aria-hidden="true">02</p>
+    <div>
+      <h2 id="j-projects-h">Projects</h2>
+      <h3><a href={project.href}>{project.title}</a></h3>
+      <p>{project.summary}</p>
+      <ul>{project.skills.map((s) => <li>{s}</li>)}</ul>
+    </div>
+  </section>
+</div>
+
+<style>
+  .kin {
+    --bg: #111111;
+    --ink: #f4f4f0;
+    --muted: #8a8a85;
+    --accent: #d9ff4a;
+    --space: 1.5rem;
+
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1rem/1.6 "Archivo", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .marquee { margin: 0; padding: calc(var(--space) * 2) 0 var(--space); overflow: hidden; border-bottom: 1px solid #2a2a2a; }
+  .track { display: flex; width: max-content; animation: slide 24s linear infinite; }
+  .track span {
+    padding-right: 4rem;
+    font: 900 clamp(5rem, 16vw, 14rem)/1 "Archivo", sans-serif;
+    font-stretch: 125%;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--ink);
+  }
+  .track span:nth-child(even) { color: var(--accent); -webkit-text-stroke: 0; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+
+  .intro { display: grid; grid-template-columns: 1fr 2fr auto; gap: calc(var(--space) * 2); align-items: start; padding: calc(var(--space) * 2) calc(var(--space) * 2) calc(var(--space) * 4); }
+  .role { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin: 0; }
+  .pitch { font-size: clamp(1.5rem, 2.5vw, 2.25rem); line-height: 1.2; font-weight: 500; margin: 0; }
+  nav { display: flex; flex-direction: column; gap: 0.5rem; }
+  a { color: var(--ink); }
+
+  .row { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: calc(var(--space) * 2); padding: calc(var(--space) * 2); border-top: 1px solid #2a2a2a; transition: background 0.25s, color 0.25s; }
+  .row:hover { background: var(--accent); color: var(--bg); }
+  .row:hover a, .row:hover h2 { color: var(--bg); }
+  .num { margin: 0; font: 900 clamp(4rem, 10vw, 8rem)/0.85 "Archivo", sans-serif; font-stretch: 125%; }
+  h2 { color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; margin: 0 0 0.75rem; }
+  h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; font-stretch: 112%; line-height: 1.1; margin: 0 0 var(--space); }
+  .row p { max-width: 40rem; margin: 0; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: var(--space) 0 0; }
+  li { border: 1px solid currentColor; border-radius: 999px; padding: 0.2rem 0.9rem; font-size: 0.8rem; font-weight: 600; }
+
+  @media (max-width: 48rem) {
+    .intro, .row { grid-template-columns: 1fr; padding: var(--space); }
+  }
+</style>
