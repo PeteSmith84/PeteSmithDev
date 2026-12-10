@@ -1,0 +1,53 @@
+---
+/** A glass project card built only from Design Tokens, with the tokens it uses and their values listed beside it. */
+interface Props {
+  values: Record<string, string>;
+}
+
+const { values } = Astro.props;
+const used = [
+  "--color-glass",
+  "--color-edge",
+  "--color-line",
+  "--color-accent",
+  "--blur-card",
+  "--inset-shadow-highlight",
+  "--radius-card",
+  "--radius-chip",
+  "--text-feature",
+  "--text-chip",
+];
+---
+
+<section aria-labelledby="specimen-heading" class="flex flex-col gap-1">
+  <h2 id="specimen-heading" class="text-title font-semibold text-strong">Glass card</h2>
+  <div
+    class="relative grid items-center gap-4 overflow-hidden rounded-card border border-line p-4 md:grid-cols-2"
+    style="background: radial-gradient(60% 80% at 30% 50%, color-mix(in srgb, var(--color-accent) 13%, transparent), transparent 70%)"
+  >
+    <div aria-hidden="true" class="absolute top-1/2 left-[6%] size-[32rem] -translate-y-1/2 rounded-full border border-accent/24"></div>
+    <div aria-hidden="true" class="absolute top-1/2 left-[14%] size-[21rem] -translate-y-1/2 rounded-full border border-accent/24"></div>
+    <article
+      class="relative flex flex-col gap-1 rounded-card border border-edge bg-glass p-2 inset-shadow-highlight backdrop-blur-card backdrop-saturate-140"
+      style="transform: perspective(900px) rotateY(-5deg) rotateX(3deg)"
+    >
+      <h3 class="text-feature font-semibold text-strong">Billing engines</h3>
+      <p>
+        Unity DIP and Vault charge customers for their use of MHHS data. I designed the SQL Server schema, the billing
+        calculations and the Azure Function that runs them, and proved every bill against a stakeholder-signed reference
+        calculator before go-live.
+      </p>
+      <ul class="flex flex-wrap gap-1 text-chip">
+        {["C#", "EF Core", "Azure Functions", "KQL"].map((skill) => <li class="rounded-chip border border-line px-1">{skill}</li>)}
+      </ul>
+    </article>
+    <dl class="relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 font-mono text-meta">
+      {used.map((name) => (
+        <>
+          <dt class="text-strong">{name}</dt>
+          <dd class="break-words">{values[name]}</dd>
+        </>
+      ))}
+    </dl>
+  </div>
+</section>

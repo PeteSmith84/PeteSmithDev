@@ -10,8 +10,13 @@ test("Showcase shows every Design Token and the Section, with no WCAG 2.2 AA vio
   await page.goto("/");
 
   expect(tokenNames).toContain("--color-accent");
-  for (const name of tokenNames) await expect(page.getByText(name, { exact: true })).toBeVisible();
+  for (const name of tokenNames) await expect(page.locator(`code:text-is("${name}")`)).toBeVisible();
   await expect(page.getByRole("region", { name: "Section" })).toBeVisible();
+  const monoLoaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].some((font) => font.family === "Geist Mono" && font.status === "loaded");
+  });
+  expect(monoLoaded).toBe(true);
 
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

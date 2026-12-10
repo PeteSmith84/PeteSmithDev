@@ -1,2 +1,12 @@
 @import "tailwindcss";
 @import "@petesmith84/design-system/tokens.css";
+
+/* Preview shapes the Showcase draws tokens on. */
+.ruler {
+  height: 0.5rem;
+  border-inline: 1px solid var(--color-accent);
+  background: linear-gradient(var(--color-accent), var(--color-accent)) center / 100% 1px no-repeat;
+}
+.stripes {
+  background: repeating-linear-gradient(90deg, var(--color-accent) 0 6px, var(--color-page) 6px 14px);
+}

@@ -9,6 +9,14 @@
   src: url("./fonts/geist-latin-wght-normal.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+}
+
 @theme static {
   --color-page: #070b14;
   --color-surface: #0f172a;
@@ -21,6 +29,7 @@
   --color-edge: rgb(255 255 255 / 0.08);
 
   --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 
   --text-display: clamp(2.25rem, 6.5vw, 4.75rem);
   --text-display--line-height: 1.05;
