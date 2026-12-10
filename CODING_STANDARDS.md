@@ -15,3 +15,7 @@ Judgement calls the reviewer applies. Settled here so they are not raised again;
 - The glass card's `used` list names what makes the card glass, not every token it reads. Its 3deg X tilt is a resting pose; previews show the token's maximum.
 - Width rulers are capped at the viewport, so nothing scrolls sideways at 390px.
 - The Section in the Components group keeps its own padding and centred text: the Showcase shows a Component as it is.
+
+## Content
+
+- A URL field in a content schema names its protocols (`z.url({ protocol: /^https?$/ })`), so a `javascript:` link fails the build.

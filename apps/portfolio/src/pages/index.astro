@@ -5,7 +5,8 @@ import "../styles/global.css";
 
 const experience = (await getCollection("experience")).sort((a, b) => b.data.start.getTime() - a.data.start.getTime());
 const projects = (await getCollection("projects")).sort((a, b) => a.data.title.localeCompare(b.data.title));
-const monthYear = (date: Date) => date.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+// en-US: en-GB abbreviates September as "Sept", unlike every other month.
+const monthYear = (date: Date) => date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
 <html lang="en">

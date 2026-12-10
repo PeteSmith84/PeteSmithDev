@@ -1,5 +1,5 @@
 ---
-import { Card, Section } from "@petesmith84/design-system";
+import { Card, Section, Tag } from "@petesmith84/design-system";
 import tokensCss from "@petesmith84/design-system/tokens.css?raw";
 import Specimen from "../components/Specimen.astro";
 import TokenPreview from "../components/TokenPreview.astro";
@@ -79,15 +79,18 @@ const rowColumns = "sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-2";
 
       <section aria-labelledby="components" class="flex flex-col gap-1">
         <h2 id="components" class="text-title font-semibold text-strong">Components</h2>
-        <div class="border-t border-line">
+        <div data-component="Section" class="border-t border-line">
           <Section id="section" title="Section">
             <p class="text-center">The Design System Section, with its slot content</p>
           </Section>
         </div>
-        <div class="max-w-column">
+        <div data-component="Card" class="max-w-column">
           <Card title="Card" meta="Meta line" tags={["Tag", "Design Tokens"]}>
             <p>The Design System Card, with its slot content and a Tag for each of its tags</p>
           </Card>
+        </div>
+        <div data-component="Tag">
+          <Tag>Tag</Tag>
         </div>
       </section>
     </main>

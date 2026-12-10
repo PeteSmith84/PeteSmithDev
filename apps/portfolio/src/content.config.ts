@@ -19,7 +19,7 @@ const projects = defineCollection({
     title: z.string(),
     summary: z.string(),
     tech: z.array(z.string()),
-    links: z.array(z.object({ label: z.string(), url: z.url() })),
+    links: z.array(z.object({ label: z.string(), url: z.url({ protocol: /^https?$/ }) })),
   }),
 });
 

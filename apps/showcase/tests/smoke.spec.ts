@@ -6,16 +6,16 @@ import { fileURLToPath } from "node:url";
 const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/design-system/tokens.css")), "utf8");
 const tokens = [...tokensCss.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => ({ name, value }));
 const tokenNames = tokens.map((token) => token.name);
+const indexTs = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/design-system")), "utf8");
+const componentNames = [...indexTs.matchAll(/default as (\w+)/g)].map(([, name]) => name);
 
 test("Showcase shows every Design Token and Component, with no WCAG 2.2 AA violations", async ({ page }) => {
   await page.goto("/");
 
   expect(tokenNames).toContain("--color-accent");
   for (const name of tokenNames) await expect(page.locator(`code:text-is("${name}")`)).toBeVisible();
-  await expect(page.getByRole("region", { name: "Section" })).toBeVisible();
-  const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Card", level: 3 }) });
-  await expect(card).toBeVisible();
-  await expect(card.getByText("Tag", { exact: true })).toBeVisible();
+  expect(componentNames).toContain("Section");
+  for (const name of componentNames) await expect(page.locator(`[data-component="${name}"]`)).toBeVisible();
   const monoLoaded = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].some((font) => font.family === "Geist Mono" && font.status === "loaded");
