@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/design-system/tokens.css")), "utf8");
-const tokenNames = [...tokensCss.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]);
+const tokens = [...tokensCss.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => ({ name, value }));
+const tokenNames = tokens.map((token) => token.name);
 
 test("Showcase shows every Design Token and the Section, with no WCAG 2.2 AA violations", async ({ page }) => {
   await page.goto("/");
@@ -22,4 +23,21 @@ test("Showcase shows every Design Token and the Section, with no WCAG 2.2 AA vio
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(results.violations).toEqual([]);
+});
+
+test("Showcase blur previews apply their blur", async ({ page }) => {
+  await page.goto("/");
+
+  const blurs = tokens.filter((token) => token.name.startsWith("--blur-"));
+  expect(blurs.length).toBeGreaterThan(0);
+  for (const { name, value } of blurs) {
+    await expect(page.locator(`[data-token="${name}"]`)).toHaveCSS("backdrop-filter", `blur(${value})`);
+  }
+});
+
+test("Showcase fits a 390px phone without sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

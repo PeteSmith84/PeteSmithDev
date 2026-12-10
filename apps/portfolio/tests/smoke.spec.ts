@@ -24,3 +24,10 @@ test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violatio
     .analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("Portfolio fits a 390px phone without sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
