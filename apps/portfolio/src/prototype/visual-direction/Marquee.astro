@@ -1,6 +1,11 @@
 ---
-/** PROTOTYPE variant J: marquee. A huge outlined name scrolling across the top, then oversized numbered rows. */
-import { experience, hero, project } from "./content";
+/** PROTOTYPE variant J: marquee. A huge outlined name scrolling across the top, then oversized numbered rows that invert in the middle of the screen. */
+import { experiences, hero, projects } from "./content";
+
+const rows = [
+  ...experiences.map((x) => ({ label: `Experience / ${x.dates}`, title: `${x.title}, ${x.company}`, href: undefined, summary: x.summary, skills: x.skills })),
+  ...projects.map((p) => ({ label: "Project", title: p.title, href: p.href, summary: p.summary, skills: p.skills })),
+];
 ---
 
 <div class="kin">
@@ -22,44 +27,62 @@ import { experience, hero, project } from "./content";
     </nav>
   </header>
 
-  <section id="j-experience" class="row" aria-labelledby="j-experience-h">
-    <p class="num" aria-hidden="true">01</p>
-    <div>
-      <h2 id="j-experience-h">Experience / {experience.dates}</h2>
-      <h3>{experience.title}, {experience.company}</h3>
-      <p>{experience.summary}</p>
-      <ul>{experience.skills.map((s) => <li>{s}</li>)}</ul>
-    </div>
-  </section>
-
-  <section id="j-projects" class="row" aria-labelledby="j-projects-h">
-    <p class="num" aria-hidden="true">02</p>
-    <div>
-      <h2 id="j-projects-h">Projects</h2>
-      <h3><a href={project.href}>{project.title}</a></h3>
-      <p>{project.summary}</p>
-      <ul>{project.skills.map((s) => <li>{s}</li>)}</ul>
-    </div>
-  </section>
+  {rows.map((row, i) => (
+    <section id={i === 0 ? "j-experience" : i === experiences.length ? "j-projects" : undefined} class="row">
+      <p class="num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p>
+      <div>
+        <h2>{row.label}</h2>
+        <h3>{row.href ? <a href={row.href}>{row.title}</a> : row.title}</h3>
+        <p>{row.summary}</p>
+        <ul>{row.skills.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </section>
+  ))}
 </div>
+
+<script>
+  const kin = document.querySelector<HTMLElement>(".kin")!;
+  const track = kin.querySelector<HTMLElement>(".track")!;
+
+  const lit = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.target.classList.toggle("lit", e.isIntersecting)),
+    { rootMargin: "-45% 0px -45% 0px" },
+  );
+  kin.querySelectorAll(".row").forEach((row) => lit.observe(row));
+
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let offset = 0;
+    let boost = 0;
+    let lastScroll = scrollY;
+    addEventListener("scroll", () => {
+      boost = Math.min(boost + Math.abs(scrollY - lastScroll) * 0.15, 30);
+      lastScroll = scrollY;
+    }, { passive: true });
+
+    const frame = () => {
+      boost *= 0.94;
+      const loop = track.scrollWidth / 2; // 0 while the variant is hidden
+      if (loop) offset = (offset + 1 + boost) % loop;
+      track.style.transform = `translateX(${-offset}px)`;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+</script>
 
 <style>
   .kin {
-    --bg: #111111;
-    --ink: #f4f4f0;
-    --muted: #8a8a85;
-    --accent: #d9ff4a;
     --space: 1.5rem;
 
     background: var(--bg);
-    color: var(--ink);
+    color: var(--strong);
     font: 400 1rem/1.6 "Archivo", system-ui, sans-serif;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
-  .marquee { margin: 0; padding: calc(var(--space) * 2) 0 var(--space); overflow: hidden; border-bottom: 1px solid #2a2a2a; }
-  .track { display: flex; width: max-content; animation: slide 24s linear infinite; }
+  .marquee { margin: 0; padding: calc(var(--space) * 2) 0 var(--space); overflow: hidden; border-bottom: 1px solid var(--line); }
+  .track { display: flex; width: max-content; }
   .track span {
     padding-right: 4rem;
     font: 900 clamp(5rem, 16vw, 14rem)/1 "Archivo", sans-serif;
@@ -67,24 +90,22 @@ import { experience, hero, project } from "./content";
     letter-spacing: -0.02em;
     white-space: nowrap;
     color: transparent;
-    -webkit-text-stroke: 2px var(--ink);
+    -webkit-text-stroke: 2px var(--strong);
   }
   .track span:nth-child(even) { color: var(--accent); -webkit-text-stroke: 0; }
-  @keyframes slide { to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
 
   .intro { display: grid; grid-template-columns: 1fr 2fr auto; gap: calc(var(--space) * 2); align-items: start; padding: calc(var(--space) * 2) calc(var(--space) * 2) calc(var(--space) * 4); }
-  .role { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin: 0; }
+  .role { color: var(--accent-2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin: 0; }
   .pitch { font-size: clamp(1.5rem, 2.5vw, 2.25rem); line-height: 1.2; font-weight: 500; margin: 0; }
   nav { display: flex; flex-direction: column; gap: 0.5rem; }
-  a { color: var(--ink); }
+  a { color: inherit; }
 
-  .row { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: calc(var(--space) * 2); padding: calc(var(--space) * 2); border-top: 1px solid #2a2a2a; transition: background 0.25s, color 0.25s; }
-  .row:hover { background: var(--accent); color: var(--bg); }
-  .row:hover a, .row:hover h2 { color: var(--bg); }
+  .row { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: calc(var(--space) * 2); padding: calc(var(--space) * 2); border-top: 1px solid var(--line); transition: background 0.3s, color 0.3s; }
+  .row:is(:hover, .lit) { background: var(--accent); color: var(--bg); }
+  .row:is(:hover, .lit) h2 { color: var(--bg); }
   .num { margin: 0; font: 900 clamp(4rem, 10vw, 8rem)/0.85 "Archivo", sans-serif; }
   h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.1; margin: 0 0 var(--space); }
-  h2 { color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; margin: 0 0 0.75rem; }
+  h2 { color: var(--text); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; margin: 0 0 0.75rem; }
   .row p { max-width: 40rem; margin: 0; }
   ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: var(--space) 0 0; }
   li { border: 1px solid currentColor; border-radius: 999px; padding: 0.2rem 0.9rem; font-size: 0.8rem; font-weight: 600; }

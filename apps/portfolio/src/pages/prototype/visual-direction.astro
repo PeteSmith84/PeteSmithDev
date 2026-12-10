@@ -1,20 +1,15 @@
 ---
 /**
- * PROTOTYPE (issue #8), throwaway: round six of visual directions for the Portfolio on one route,
- * switchable via ?variant=F|H|J|K|L|M|N|O|P and the floating bar. All dark: Pete is a dark mode user.
- * F is kept from round two; dropped A (1499208), rejected B, C (f20380c) and D, E (ec044a2), G, I (07078e7) live in history.
+ * PROTOTYPE (issue #8), throwaway: round seven of visual directions for the Portfolio on one route,
+ * switchable via ?variant=F|J|L and the floating bar; ?lead=teal|orange swaps the shared accent.
+ * All dark: Pete is a dark mode user. Dropped variants live in history: H, K, M, N, O, P (1fa05f2),
+ * A (1499208), G, I (07078e7), D, E (ec044a2), B, C (f20380c).
  * Lives only on branch prototype/visual-direction.
  */
-import Aurora from "../../prototype/visual-direction/Aurora.astro";
 import DarkProduct from "../../prototype/visual-direction/DarkProduct.astro";
-import Horizon from "../../prototype/visual-direction/Horizon.astro";
 import Marquee from "../../prototype/visual-direction/Marquee.astro";
 import Orbit from "../../prototype/visual-direction/Orbit.astro";
-import ScrollReveal from "../../prototype/visual-direction/ScrollReveal.astro";
-import Spotlight from "../../prototype/visual-direction/Spotlight.astro";
-import SplitFlap from "../../prototype/visual-direction/SplitFlap.astro";
 import Switcher from "../../prototype/visual-direction/Switcher.astro";
-import TiltCards from "../../prototype/visual-direction/TiltCards.astro";
 ---
 
 <html lang="en">
@@ -26,22 +21,26 @@ import TiltCards from "../../prototype/visual-direction/TiltCards.astro";
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Geist:wght@400;600&family=Geist+Mono:wght@400&family=Inter:wght@400;500;700&family=Sora:wght@400;500;600&family=Syne:wght@600&family=Plus+Jakarta+Sans:wght@400..700&family=Martian+Mono:wght@400;700&family=DM+Sans:wght@400;700&family=Instrument+Sans:wght@400;600&family=Manrope:wght@400..800&family=Figtree:wght@400..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Geist:wght@400;600&family=Geist+Mono:wght@400&family=Plus+Jakarta+Sans:wght@400..700&display=swap"
     />
     <style is:global>
-      body { margin: 0; background: #000; }
+      :root {
+        --bg: #070b14;
+        --surface: #0f172a;
+        --line: #1e293b;
+        --text: #94a3b8;
+        --strong: #f1f5f9;
+        --accent: #2dd4bf;
+        --accent-2: #fb923c;
+      }
+      :root[data-lead="orange"] { --accent: #fb923c; --accent-2: #2dd4bf; }
+      body { margin: 0; background: var(--bg); }
     </style>
   </head>
   <body>
     <div data-variant="F"><DarkProduct /></div>
-    <div data-variant="H" hidden><Spotlight /></div>
     <div data-variant="J" hidden><Marquee /></div>
-    <div data-variant="K" hidden><Aurora /></div>
     <div data-variant="L" hidden><Orbit /></div>
-    <div data-variant="M" hidden><SplitFlap /></div>
-    <div data-variant="N" hidden><ScrollReveal /></div>
-    <div data-variant="O" hidden><Horizon /></div>
-    <div data-variant="P" hidden><TiltCards /></div>
     {import.meta.env.DEV && <Switcher />}
   </body>
 </html>

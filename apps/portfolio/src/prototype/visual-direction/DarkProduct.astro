@@ -1,9 +1,11 @@
 ---
-/** PROTOTYPE variant F: dark product. Sticky top bar, centred hero lit by a cursor spotlight, experience as a timeline, project as a feature card. */
-import { experience, hero, project } from "./content";
+/** PROTOTYPE variant F: dark product. Glass top bar, big centred statement under a drifting spotlight, a timeline, tilting glass project cards. */
+import { experiences, hero, projects } from "./content";
 ---
 
 <div class="product">
+  <div class="light" aria-hidden="true"></div>
+
   <nav aria-label="Sections">
     <span class="brand">{hero.name}</span>
     <span class="links">
@@ -13,60 +15,112 @@ import { experience, hero, project } from "./content";
   </nav>
 
   <header>
-    <h1>{hero.pitch}</h1>
     <p class="role">{hero.name}, {hero.role.toLowerCase()}</p>
+    <h1>{hero.pitch}</h1>
   </header>
 
   <main>
     <section id="f-experience" aria-labelledby="f-experience-h">
       <h2 id="f-experience-h">Experience</h2>
       <ol class="timeline">
-        <li>
-          <p class="dates">{experience.dates}</p>
-          <h3>{experience.title} <span>at {experience.company}</span></h3>
-          <p>{experience.summary}</p>
-          <ul class="chips">{experience.skills.map((s) => <li>{s}</li>)}</ul>
-        </li>
+        {experiences.map((x, i) => (
+          <li class:list={{ now: i === 0 }}>
+            <p class="dates">{x.dates}</p>
+            <h3>{x.title} <span>at {x.company}</span></h3>
+            <p>{x.summary}</p>
+            <ul class="chips">{x.skills.map((s) => <li>{s}</li>)}</ul>
+          </li>
+        ))}
       </ol>
     </section>
 
-    <section id="f-projects" aria-labelledby="f-projects-h">
+    <section id="f-projects" class="wide" aria-labelledby="f-projects-h">
       <h2 id="f-projects-h">Projects</h2>
-      <article class="card">
-        <div class="shot" aria-hidden="true"><code>astro build &amp;&amp; docker compose up</code></div>
-        <div class="body">
-          <h3><a href={project.href}>{project.title}</a></h3>
-          <p>{project.summary}</p>
-          <ul class="chips">{project.skills.map((s) => <li>{s}</li>)}</ul>
-        </div>
-      </article>
+      <div class="cards">
+        {projects.map((p) => (
+          <article class="card">
+            <div class="shot" aria-hidden="true"><code>{p.skills[0].toLowerCase()}</code></div>
+            <div class="body">
+              <h3><a href={p.href}>{p.title}</a></h3>
+              <p>{p.summary}</p>
+              <ul class="chips">{p.skills.map((s) => <li>{s}</li>)}</ul>
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
   </main>
 </div>
 
 <script>
   const product = document.querySelector<HTMLElement>(".product")!;
-  product.addEventListener("pointermove", (e) => {
-    const r = product.getBoundingClientRect();
-    product.style.setProperty("--x", `${e.clientX - r.left}px`);
-    product.style.setProperty("--y", `${e.clientY - r.top}px`);
-  });
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!still) {
+    let target: { x: number; y: number } | null = null;
+    let lastInput = 0;
+    let x = innerWidth / 2;
+    let y = innerHeight / 3;
+
+    const aim = (cx: number, cy: number) => {
+      target = { x: cx, y: cy };
+      lastInput = performance.now();
+    };
+    addEventListener("pointermove", (e) => e.pointerType === "mouse" && aim(e.clientX, e.clientY));
+    addEventListener("touchstart", (e) => aim(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    addEventListener("touchmove", (e) => aim(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+
+    const frame = (t: number) => {
+      // No input for 3s: drift on a slow Lissajous path instead of following.
+      const idle = !target || t - lastInput > 3000;
+      const tx = idle ? innerWidth * (0.5 + 0.32 * Math.sin(t / 4200)) : target!.x;
+      const ty = idle ? innerHeight * (0.4 + 0.22 * Math.sin(t / 3100)) : target!.y;
+      x += (tx - x) * 0.06;
+      y += (ty - y) * 0.06;
+      product.style.setProperty("--x", `${x}px`);
+      product.style.setProperty("--y", `${y}px`);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+
+    product.querySelectorAll<HTMLElement>(".card").forEach((card) => {
+      const tilt = (cx: number, cy: number) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--ry", `${((cx - r.left) / r.width - 0.5) * 10}deg`);
+        card.style.setProperty("--rx", `${((cy - r.top) / r.height - 0.5) * -10}deg`);
+      };
+      const reset = () => {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      };
+      card.addEventListener("pointermove", (e) => e.pointerType === "mouse" && tilt(e.clientX, e.clientY));
+      card.addEventListener("pointerleave", reset);
+      card.addEventListener("touchmove", (e) => tilt(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      card.addEventListener("touchend", reset);
+    });
+  }
 </script>
 
 <style>
   .product {
-    --bg: #0a0a0a;
-    --surface: #171717;
-    --line: #262626;
-    --text: #a3a3a3;
-    --strong: #fafafa;
-    --accent: #f59e0b;
     --space: 1.5rem;
+    --glass: color-mix(in srgb, var(--surface) 45%, transparent);
+    --edge: rgb(255 255 255 / 0.08);
 
-    background: radial-gradient(40rem circle at var(--x, 50%) var(--y, 20rem), rgb(245 158 11 / 0.12), transparent 60%), var(--bg);
+    position: relative;
+    isolation: isolate;
+    background: var(--bg);
     color: var(--text);
     font: 400 1rem/1.65 "Geist", system-ui, sans-serif;
     min-height: 100vh;
+  }
+
+  .light {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(36rem circle at var(--x, 50%) var(--y, 30%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%);
   }
 
   nav {
@@ -76,32 +130,44 @@ import { experience, hero, project } from "./content";
     display: flex;
     justify-content: space-between;
     padding: 1rem calc(var(--space) * 2);
-    background: rgb(10 10 10 / 0.8);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid var(--edge);
   }
   .brand { color: var(--strong); font-weight: 600; }
   .links { display: flex; gap: var(--space); }
   a { color: inherit; text-decoration: none; }
   a:hover { color: var(--strong); }
 
-  header { max-width: 44rem; margin: 0 auto; padding: calc(var(--space) * 5) var(--space) calc(var(--space) * 4); text-align: center; }
-  h1 { color: var(--strong); font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; margin: var(--space) 0; }
-  .role { font-family: "Geist Mono", monospace; font-size: 0.85rem; margin: 0; }
+  header { max-width: 56rem; margin: 0 auto; padding: calc(var(--space) * 6) var(--space) calc(var(--space) * 5); text-align: center; }
+  .role { font: 400 0.85rem "Geist Mono", monospace; color: var(--accent); margin: 0; }
+  h1 { color: var(--strong); font-size: clamp(2.5rem, 7vw, 4.75rem); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; margin: var(--space) 0 0; text-wrap: balance; }
 
-  main { max-width: 44rem; margin: 0 auto; padding: 0 var(--space); display: flex; flex-direction: column; gap: calc(var(--space) * 3); }
-  h2 { color: var(--strong); font-size: 1.25rem; font-weight: 600; margin: 0 0 var(--space); }
+  main { max-width: 44rem; margin: 0 auto; padding: 0 var(--space); display: flex; flex-direction: column; gap: calc(var(--space) * 4); }
+  .wide { width: min(68rem, calc(100vw - var(--space) * 2)); align-self: center; }
+  h2 { color: var(--strong); font-size: 1.25rem; font-weight: 600; margin: 0 0 calc(var(--space) * 1.5); text-align: center; }
   h3 { color: var(--strong); font-size: 1.05rem; font-weight: 600; margin: 0 0 0.5rem; }
   h3 span { color: var(--text); font-weight: 400; }
   p { margin: 0; }
 
-  .timeline { list-style: none; margin: 0; padding: 0 0 0 var(--space); border-left: 1px solid var(--line); }
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 var(--space); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: calc(var(--space) * 2); }
   .timeline > li { position: relative; }
-  .timeline > li::before { content: ""; position: absolute; left: calc(var(--space) * -1 - 5px); top: 0.55rem; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+  .timeline > li::before { content: ""; position: absolute; left: calc(var(--space) * -1 - 5px); top: 0.55rem; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .timeline > li.now::before { background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
   .dates { font: 400 0.8rem "Geist Mono", monospace; margin-bottom: 0.25rem; }
 
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
-  .shot { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 7; background: linear-gradient(180deg, #1f1f1f, var(--surface)); border-bottom: 1px solid var(--line); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space); perspective: 900px; }
+  .card {
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid var(--edge);
+    border-radius: 1rem;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    overflow: hidden;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.2s ease-out;
+  }
+  .shot { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 8; border-bottom: 1px solid var(--edge); }
   .shot code { font: 400 0.85rem "Geist Mono", monospace; color: var(--accent); }
   .body { padding: var(--space); }
 
