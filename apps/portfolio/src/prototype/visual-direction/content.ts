@@ -30,13 +30,6 @@ export interface Direction {
 
 export const directions: Direction[] = [
   {
-    key: "A",
-    name: "Dark minimal",
-    palette: "Navy #0b1220, slate text #94a3b8, one teal accent #5eead4",
-    type: "Inter for everything, JetBrains Mono for small labels",
-    spacing: "Calm and roomy: a fixed left column, long scrolling right column",
-  },
-  {
     key: "F",
     name: "Dark product",
     palette: "Near-black #0a0a0a, neutral greys #a3a3a3 / #fafafa, one amber #f59e0b, also the cursor spotlight",

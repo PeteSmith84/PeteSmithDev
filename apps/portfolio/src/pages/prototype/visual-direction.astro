@@ -1,12 +1,11 @@
 ---
 /**
- * PROTOTYPE (issue #8), throwaway: round five of visual directions for the Portfolio on one route,
- * switchable via ?variant=A|F|H|J|K|L|M|N|O|P and the floating bar. All dark: Pete is a dark mode user.
- * A and F are kept from earlier rounds; rejected B, C (f20380c) and D, E (ec044a2), G, I (07078e7) live in history.
+ * PROTOTYPE (issue #8), throwaway: round six of visual directions for the Portfolio on one route,
+ * switchable via ?variant=F|H|J|K|L|M|N|O|P and the floating bar. All dark: Pete is a dark mode user.
+ * F is kept from round two; dropped A (1499208), rejected B, C (f20380c) and D, E (ec044a2), G, I (07078e7) live in history.
  * Lives only on branch prototype/visual-direction.
  */
 import Aurora from "../../prototype/visual-direction/Aurora.astro";
-import DarkMinimal from "../../prototype/visual-direction/DarkMinimal.astro";
 import DarkProduct from "../../prototype/visual-direction/DarkProduct.astro";
 import Horizon from "../../prototype/visual-direction/Horizon.astro";
 import Marquee from "../../prototype/visual-direction/Marquee.astro";
@@ -27,15 +26,14 @@ import TiltCards from "../../prototype/visual-direction/TiltCards.astro";
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Geist:wght@400;600&family=Geist+Mono:wght@400&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Sora:wght@400;500;600&family=Syne:wght@600&family=Plus+Jakarta+Sans:wght@400..700&family=Martian+Mono:wght@400;700&family=DM+Sans:wght@400;700&family=Instrument+Sans:wght@400;600&family=Manrope:wght@400..800&family=Figtree:wght@400..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Geist:wght@400;600&family=Geist+Mono:wght@400&family=Inter:wght@400;500;700&family=Sora:wght@400;500;600&family=Syne:wght@600&family=Plus+Jakarta+Sans:wght@400..700&family=Martian+Mono:wght@400;700&family=DM+Sans:wght@400;700&family=Instrument+Sans:wght@400;600&family=Manrope:wght@400..800&family=Figtree:wght@400..800&display=swap"
     />
     <style is:global>
       body { margin: 0; background: #000; }
     </style>
   </head>
   <body>
-    <div data-variant="A"><DarkMinimal /></div>
-    <div data-variant="F" hidden><DarkProduct /></div>
+    <div data-variant="F"><DarkProduct /></div>
     <div data-variant="H" hidden><Spotlight /></div>
     <div data-variant="J" hidden><Marquee /></div>
     <div data-variant="K" hidden><Aurora /></div>
