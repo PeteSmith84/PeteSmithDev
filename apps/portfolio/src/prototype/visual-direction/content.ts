@@ -72,13 +72,6 @@ export const directions: Direction[] = [
     motion: "The spotlight drifts on its own; it follows the mouse or your finger. Project cards tilt toward the pointer",
   },
   {
-    key: "J",
-    name: "Marquee",
-    type: "Archivo at weight 900, normal width, for the outlined scrolling name and numbers",
-    spacing: "Loud and edge to edge: a moving name band, then full-width numbered rows",
-    motion: "The marquee runs and speeds up while you scroll. The row in the middle of the screen (or under the mouse) inverts",
-  },
-  {
     key: "L",
     name: "Orbit",
     type: "Plus Jakarta Sans, bold tight name, regular body",
