@@ -1,4 +1,4 @@
-/** PROTOTYPE: placeholder content shared by the three visual directions (issue #8). */
+/** PROTOTYPE: placeholder content shared by the visual directions (issue #8). */
 export const hero = {
   name: "Pete Smith",
   role: "Software developer",
@@ -37,17 +37,24 @@ export const directions: Direction[] = [
     spacing: "Calm and roomy: a fixed left column, long scrolling right column",
   },
   {
-    key: "B",
-    name: "Editorial typographic",
-    palette: "Cream paper #f5f1e8, ink #1c1917, one red #b91c1c",
-    type: "Fraunces display serif, Newsreader body serif",
-    spacing: "Dense like a newspaper: a 12-column grid, hairline rules, tight leading",
+    key: "D",
+    name: "Light mono",
+    palette: "Warm off-white #fafaf9, ink #18181b, stone grey #57534e, one green #15803d",
+    type: "IBM Plex Mono for everything, markdown-style ## headings",
+    spacing: "Quiet and narrow: one 68ch README column, dashed rules, a boxed project",
   },
   {
-    key: "C",
-    name: "Playful",
-    palette: "Butter #fef3c7, black #111, pink #f472b6, blue #60a5fa, lime #a3e635",
-    type: "Bricolage Grotesque, heavy and chunky",
-    spacing: "Bouncy: a bento grid of tilted cards, thick borders, hard shadows",
+    key: "E",
+    name: "Swiss light",
+    palette: "White #ffffff, black #0a0a0a, grey #737373, one signal orange #ff4f00",
+    type: "Inter Tight, an oversized tight name, plain sans body",
+    spacing: "Big and structured: an oversized stacked name, then a 4-column grid with thick top rules",
+  },
+  {
+    key: "F",
+    name: "Dark product",
+    palette: "Near-black #0a0a0a, neutral greys #a3a3a3 / #fafafa, one amber #f59e0b",
+    type: "Geist for text, Geist Mono for dates and chips",
+    spacing: "Centred and focused: sticky top bar, centred statement hero, a timeline, a feature card",
   },
 ];

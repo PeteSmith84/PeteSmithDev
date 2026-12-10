@@ -1,0 +1,74 @@
+---
+/** PROTOTYPE variant D: light mono. One narrow README-like column, all monospace, headings as markdown. */
+import { experience, hero, project } from "./content";
+---
+
+<div class="mono">
+  <header>
+    <p class="prompt">~/pete $ whoami</p>
+    <h1>{hero.name}</h1>
+    <p class="role">{hero.role}</p>
+    <p>{hero.pitch}</p>
+    <nav aria-label="Sections">
+      <a href="#d-experience">./experience</a>
+      <a href="#d-projects">./projects</a>
+    </nav>
+  </header>
+
+  <section id="d-experience" aria-labelledby="d-experience-h">
+    <h2 id="d-experience-h"><span aria-hidden="true">## </span>Experience</h2>
+    <article class="entry">
+      <p class="dates">{experience.dates}</p>
+      <h3>{experience.title} <span class="at">@ {experience.company}</span></h3>
+      <p>{experience.summary}</p>
+      <p class="tags">{experience.skills.map((s) => <span>[{s}]</span>)}</p>
+    </article>
+  </section>
+
+  <section id="d-projects" aria-labelledby="d-projects-h">
+    <h2 id="d-projects-h"><span aria-hidden="true">## </span>Projects</h2>
+    <article class="box">
+      <h3><a href={project.href}>{project.title}</a></h3>
+      <p>{project.summary}</p>
+      <p class="tags">{project.skills.map((s) => <span>[{s}]</span>)}</p>
+    </article>
+  </section>
+</div>
+
+<style>
+  .mono {
+    --bg: #fafaf9;
+    --ink: #18181b;
+    --muted: #57534e;
+    --accent: #15803d;
+    --line: #d6d3d1;
+    --space: 1.25rem;
+
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 0.95rem/1.75 "IBM Plex Mono", ui-monospace, monospace;
+    min-height: 100vh;
+    padding: calc(var(--space) * 4) var(--space);
+  }
+
+  header, section { max-width: 68ch; margin: 0 auto; }
+  section { margin-top: calc(var(--space) * 3); }
+  p { margin: 0 0 calc(var(--space) / 2); }
+
+  .prompt { color: var(--accent); }
+  h1 { font-size: 2rem; font-weight: 700; margin: 0; }
+  .role { color: var(--muted); }
+
+  nav { display: flex; gap: var(--space); margin-top: var(--space); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+
+  h2 { font-size: 1rem; font-weight: 700; margin: 0 0 var(--space); border-bottom: 1px dashed var(--line); padding-bottom: 0.25rem; }
+  h2 span { color: var(--accent); }
+  h3 { font-size: 1rem; font-weight: 700; margin: 0 0 0.25rem; }
+
+  .dates, .at { color: var(--muted); font-weight: 400; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.75rem; color: var(--accent); font-size: 0.85rem; }
+
+  .entry { border-left: 2px solid var(--line); padding-left: var(--space); }
+  .box { border: 1px solid var(--ink); padding: var(--space); box-shadow: 4px 4px 0 var(--line); }
+</style>
