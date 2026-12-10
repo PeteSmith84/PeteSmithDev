@@ -9,7 +9,7 @@ const { id, title } = Astro.props;
 const headingId = `${id}-heading`;
 ---
 
-<section id={id} aria-labelledby={headingId} class="bg-surface text-ink p-section">
-  <h2 id={headingId} class="text-heading">{title}</h2>
+<section id={id} aria-labelledby={headingId} class="text-ink py-section">
+  <h2 id={headingId} class="text-label text-accent font-semibold uppercase tracking-label text-center mb-3">{title}</h2>
   <slot />
 </section>

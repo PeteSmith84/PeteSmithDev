@@ -1,0 +1,59 @@
+---
+import { Section } from "@petesmith84/design-system";
+import tokensCss from "@petesmith84/design-system/tokens.css?raw";
+import "../styles/global.css";
+
+/** Preview per token namespace: a CSS declaration with $ for the token, shown on sample text or a box. Unlisted namespaces show their value only. */
+const previews: Record<string, { style: string; onText?: boolean }> = {
+  color: { style: "background: $" },
+  font: { style: "font-family: $", onText: true },
+  text: { style: "font-size: $", onText: true },
+  tracking: { style: "letter-spacing: $", onText: true },
+  spacing: { style: "width: $" },
+  container: { style: "width: $" },
+  radius: { style: "border-radius: $" },
+  blur: { style: "filter: blur($)" },
+  "inset-shadow": { style: "box-shadow: $" },
+};
+
+const tokens = [...tokensCss.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => {
+  const namespace = Object.keys(previews).find((key) => name === `--${key}` || name.startsWith(`--${key}-`)) ?? "";
+  const isModifier = name.indexOf("--", 2) !== -1;
+  const preview = isModifier ? undefined : previews[namespace];
+  return { name, value, namespace, preview: preview && { ...preview, style: preview.style.replace("$", `var(${name})`) } };
+});
+const namespaces = [...new Set(tokens.map((token) => token.namespace))];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design System Showcase</title>
+  </head>
+  <body>
+    <main class="mx-auto max-w-grid px-2 py-4">
+      <h1 class="text-display tracking-display font-semibold text-strong">Showcase</h1>
+      {namespaces.map((namespace) => (
+        <section aria-labelledby={`${namespace}-tokens`} class="py-section">
+          <h2 id={`${namespace}-tokens`} class="text-title font-semibold text-strong mb-2">{namespace}</h2>
+          <ul class="grid gap-2">
+            {tokens.filter((token) => token.namespace === namespace).map(({ name, value, preview }) => (
+              <li class="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[16rem_minmax(0,1fr)] items-center gap-2 border-t border-line pt-1">
+                <div>
+                  <code class="text-strong">{name}</code>
+                  <p class="text-meta">{value}</p>
+                </div>
+                {preview?.onText && <p class="text-strong" style={preview.style}>Pete Smith builds for the web</p>}
+                {preview && !preview.onText && <div class="h-4 w-8 max-w-full bg-surface border border-line" style={preview.style} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <Section id="section" title="Section">
+        <p>The Design System Section, with its slot content.</p>
+      </Section>
+    </main>
+  </body>
+</html>

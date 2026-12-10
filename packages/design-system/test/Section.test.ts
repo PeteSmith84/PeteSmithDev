@@ -12,8 +12,8 @@ test("Section renders a labelled section with its heading, content and token cla
   expect(html).toMatch(/<section[^>]*id="about"[^>]*aria-labelledby="about-heading"/);
   expect(html).toMatch(/<h2[^>]*id="about-heading"[^>]*>About<\/h2>/);
   expect(html).toContain("<p>Hello</p>");
-  expect(html).toContain("bg-surface");
   expect(html).toContain("text-ink");
-  expect(html).toContain("p-section");
-  expect(html).toContain("text-heading");
+  expect(html).toContain("py-section");
+  expect(html).toContain("text-label");
+  expect(html).toContain("text-accent");
 });
