@@ -8,6 +8,8 @@ export const hero = {
 export const about =
   "I'm a full-stack .NET developer at C&C Group, where I worked my way up from 2nd-line support. I taught myself C# and SQL while in support, so production issues and root causes feel like home. I've been building PCs since I was 16, and lately I write the agent skills and guardrails that keep AI-generated code on our patterns.";
 
+export const facts = ["Newcastle upon Tyne", "In tech since 2012", "Developer since 2021"];
+
 export const experiences = [
   {
     dates: "Nov 2021 to now",
@@ -82,11 +84,14 @@ export const projects: { title: string; summary: string; skills: string[]; href?
 /** Orbit order: the first 7 fill the two inner rings, which are all phones show. */
 export const skills = ["C#", ".NET", "Angular", "SQL Server", "Azure", "TypeScript", "ASP.NET Core", "EF Core", "Playwright", "Docker", "KQL", "Agentic AI"];
 
+export const email = { label: "Email me", href: "mailto:pete@petesmith.dev" };
+
 export const contacts = [
   { label: "GitHub", href: "https://github.com/PeteSmith84" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/peter-smith-10797732" },
-  { label: "Email", href: "mailto:pete@petesmith.dev" },
 ];
+
+export const repo = "https://github.com/PeteSmith84/PeteSmithDev";
 
 export const palette = "Shared: slate greys (#070b14 base, #0f172a surface, #94a3b8 text, #f1f5f9 strong), teal #2dd4bf and orange #fb923c; the toggle swaps which leads";
 

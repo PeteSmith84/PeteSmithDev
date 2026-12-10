@@ -1,6 +1,6 @@
 ---
 /** PROTOTYPE: the shared body under either hero. About, experience timeline with highlights, featured and smaller tilting glass project cards, contact links. */
-import { about, contacts, experiences, projects } from "./content";
+import { about, contacts, email, experiences, facts, projects, repo } from "./content";
 
 const featured = projects.filter((p) => p.featured);
 const others = projects.filter((p) => !p.featured);
@@ -10,6 +10,7 @@ const others = projects.filter((p) => !p.featured);
   <section id="about" aria-labelledby="about-h">
     <h2 id="about-h">About</h2>
     <p class="about">{about}</p>
+    <p class="facts">{facts.join(" · ")}</p>
   </section>
 
   <section id="experience" aria-labelledby="experience-h">
@@ -57,8 +58,14 @@ const others = projects.filter((p) => !p.featured);
 
   <section id="contact" aria-labelledby="contact-h">
     <h2 id="contact-h">Contact</h2>
-    <ul class="contacts">{contacts.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+    <p class="invite">Get in touch</p>
+    <div class="contacts">
+      <a class="button" href={email.href}>{email.label}</a>
+      {contacts.map((c) => <a href={c.href}>{c.label}</a>)}
+    </div>
   </section>
+
+  <footer>&copy; {new Date().getFullYear()} Pete Smith · Built with Astro · <a href={repo}>Source on GitHub</a></footer>
 </main>
 
 <script>
@@ -143,5 +150,12 @@ const others = projects.filter((p) => !p.featured);
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 1rem 0 0; }
   .chips li { border: 1px solid var(--line); border-radius: 0.375rem; padding: 0.125rem 0.5rem; font-size: 0.75rem; }
 
-  .contacts { display: flex; justify-content: center; flex-wrap: wrap; gap: calc(var(--space) * 1.5); list-style: none; padding: 0; margin: 0; font-size: 1.15rem; }
+  .facts { margin-top: var(--space); text-align: center; font-size: 0.9rem; }
+
+  .invite { color: var(--strong); font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; letter-spacing: -0.03em; text-align: center; margin-bottom: calc(var(--space) * 1.5); }
+  .contacts { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: var(--space) calc(var(--space) * 1.5); font-size: 1.05rem; }
+  .button { padding: 0.7rem 1.5rem; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
+  .button:hover { filter: brightness(1.1); }
+
+  footer { padding-top: var(--space); border-top: 1px solid var(--line); text-align: center; font-size: 0.8rem; }
 </style>
