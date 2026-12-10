@@ -1,0 +1,106 @@
+---
+/** PROTOTYPE variant M: split-flap. The name flips in on departure-board tiles; experience and projects are board rows. */
+import { experience, hero, project } from "./content";
+
+const words = hero.name.toUpperCase().split(" ");
+---
+
+<div class="board">
+  <header class="hero">
+    <p class="label">Now boarding</p>
+    <h1 aria-label={hero.name}>
+      {words.map((w, wi) => (
+        <span class="word" aria-hidden="true">
+          {[...w].map((ch, i) => <span class="tile" style={`--i: ${words.slice(0, wi).join("").length + i}`}>{ch}</span>)}
+        </span>
+      ))}
+    </h1>
+    <p class="pitch"><strong>{hero.role}.</strong> {hero.pitch}</p>
+    <nav aria-label="Sections">
+      <a href="#m-experience">Experience</a>
+      <a href="#m-projects">Projects</a>
+    </nav>
+  </header>
+
+  <section id="m-experience" aria-labelledby="m-experience-h">
+    <h2 id="m-experience-h">Experience</h2>
+    <div class="row">
+      <p class="time">{experience.dates}</p>
+      <div>
+        <h3>{experience.company}</h3>
+        <p class="via">{experience.title}</p>
+        <p>{experience.summary}</p>
+      </div>
+      <p class="status">{experience.skills.join(" / ")}</p>
+    </div>
+  </section>
+
+  <section id="m-projects" aria-labelledby="m-projects-h">
+    <h2 id="m-projects-h">Projects</h2>
+    <div class="row">
+      <p class="time">Live</p>
+      <div>
+        <h3><a href={project.href}>{project.title}</a></h3>
+        <p>{project.summary}</p>
+      </div>
+      <p class="status">{project.skills.join(" / ")}</p>
+    </div>
+  </section>
+</div>
+
+<style>
+  .board {
+    --bg: #0a0a0a;
+    --tile: #1c1c1c;
+    --text: #d4d4d4;
+    --strong: #fafafa;
+    --signal: #facc15;
+    --space: 1.5rem;
+
+    background: var(--bg);
+    color: var(--text);
+    font: 400 1rem/1.65 "DM Sans", system-ui, sans-serif;
+    min-height: 100vh;
+    padding: calc(var(--space) * 3) calc(var(--space) * 2);
+  }
+
+  .hero, section { max-width: 68rem; margin: 0 auto; }
+  .label, h2, .time, .status { font-family: "Martian Mono", monospace; text-transform: uppercase; }
+  .label { color: var(--signal); font-size: 0.75rem; letter-spacing: 0.2em; margin: 0 0 var(--space); }
+
+  h1 { display: flex; flex-wrap: wrap; gap: 0.35em; margin: 0; font: 700 clamp(1.75rem, 7vw, 5rem)/1 "Martian Mono", monospace; color: var(--strong); }
+  .word { display: flex; gap: 0.08em; }
+  .tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.05em;
+    height: 1.4em;
+    background: linear-gradient(var(--tile) 49%, #050505 49% 51%, #232323 51%);
+    border-radius: 0.08em;
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.5), 0 4px 10px rgb(0 0 0 / 0.5);
+    animation: flip 0.5s calc(var(--i) * 70ms) both cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+  @keyframes flip { from { transform: perspective(400px) rotateX(-90deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
+
+  .pitch { max-width: 36rem; font-size: 1.15rem; margin: calc(var(--space) * 1.5) 0 0; }
+  .pitch strong { color: var(--strong); }
+  nav { display: flex; gap: var(--space); margin-top: var(--space); }
+  a { color: var(--strong); text-decoration-color: var(--signal); text-underline-offset: 5px; }
+
+  section { margin-top: calc(var(--space) * 3); }
+  h2 { color: var(--signal); font-size: 0.75rem; letter-spacing: 0.2em; margin: 0; padding: 0.75rem 0; border-bottom: 2px solid var(--tile); }
+  .row { display: grid; grid-template-columns: 10rem 1fr 14rem; gap: calc(var(--space) * 1.5); padding: var(--space) 0; border-bottom: 1px solid var(--tile); }
+  .row p { margin: 0; }
+  .time { color: var(--strong); font-size: 0.85rem; }
+  h3 { color: var(--strong); font-size: 1.5rem; font-weight: 700; margin: 0; }
+  .row .via { color: var(--signal); margin-bottom: 0.5rem; }
+  .status { color: var(--signal); font-size: 0.75rem; text-align: right; }
+
+  @media (max-width: 48rem) {
+    .board { padding: calc(var(--space) * 2) var(--space); }
+    .row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .status { text-align: left; }
+  }
+</style>

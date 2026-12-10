@@ -1,0 +1,93 @@
+---
+/** PROTOTYPE variant O: horizon. The name stands over an endless grid floor running to the horizon; content sits on bordered slabs below. */
+import { experience, hero, project } from "./content";
+---
+
+<div class="horizon">
+  <header class="scene">
+    <nav aria-label="Sections">
+      <a href="#o-experience">Experience</a>
+      <a href="#o-projects">Projects</a>
+    </nav>
+    <div class="title">
+      <p class="role">{hero.role}</p>
+      <h1>{hero.name}</h1>
+      <p class="pitch">{hero.pitch}</p>
+    </div>
+    <div class="ground" aria-hidden="true"><div class="floor"></div></div>
+  </header>
+
+  <div class="slabs">
+    <section id="o-experience" class="slab" aria-labelledby="o-experience-h">
+      <div class="head"><h2 id="o-experience-h">Experience</h2><span>{experience.dates}</span></div>
+      <h3>{experience.title}, {experience.company}</h3>
+      <p>{experience.summary}</p>
+      <ul>{experience.skills.map((s) => <li>{s}</li>)}</ul>
+    </section>
+    <section id="o-projects" class="slab" aria-labelledby="o-projects-h">
+      <h2 id="o-projects-h">Projects</h2>
+      <h3><a href={project.href}>{project.title}</a></h3>
+      <p>{project.summary}</p>
+      <ul>{project.skills.map((s) => <li>{s}</li>)}</ul>
+    </section>
+  </div>
+</div>
+
+<style>
+  .horizon {
+    --bg: #000000;
+    --line: rgb(255 255 255 / 0.22);
+    --text: #a3a3a3;
+    --strong: #ffffff;
+    --accent: #4ade80;
+    --space: 1.5rem;
+
+    background: var(--bg);
+    color: var(--text);
+    font: 400 1rem/1.65 "Manrope", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  .scene { position: relative; height: 100vh; min-height: 36rem; overflow: hidden; display: flex; flex-direction: column; }
+  nav { position: relative; z-index: 1; display: flex; justify-content: flex-end; gap: var(--space); padding: var(--space) calc(var(--space) * 2); }
+  a { color: var(--strong); text-decoration-color: var(--accent); text-underline-offset: 5px; }
+  nav a { text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+
+  .title { position: relative; z-index: 1; text-align: center; margin-top: 8vh; padding: 0 var(--space); }
+  .role { color: var(--accent); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; margin: 0; }
+  h1 { color: var(--strong); font-size: clamp(3rem, 10vw, 8.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.045em; margin: 0.25em 0; text-shadow: 0 0 80px rgb(74 222 128 / 0.25); }
+  .pitch { max-width: 30rem; margin: 0 auto; font-size: 1.1rem; }
+
+  .ground { position: relative; flex: 1; min-height: 10rem; margin-top: calc(var(--space) * 2); }
+  .ground::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); box-shadow: 0 0 40px 6px rgb(74 222 128 / 0.35); }
+  .floor {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    top: 0;
+    bottom: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    transform: perspective(500px) rotateX(62deg);
+    transform-origin: 50% 0;
+    mask-image: linear-gradient(to bottom, transparent, black 40%);
+    animation: run 1.6s linear infinite;
+  }
+  @keyframes run { to { background-position: 0 64px; } }
+  @media (prefers-reduced-motion: reduce) { .floor { animation: none; } }
+
+  .slabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space); max-width: 72rem; margin: 0 auto; padding: calc(var(--space) * 3) calc(var(--space) * 2) calc(var(--space) * 4); }
+  .slab { padding: calc(var(--space) * 1.5); border: 1px solid var(--line); border-top: 2px solid var(--accent); background: linear-gradient(#0a0a0a, #000); }
+  h2 { color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin: 0 0 var(--space); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space); }
+  .head h2 { margin: 0; }
+  .head span { font-size: 0.75rem; letter-spacing: 0.05em; }
+  h3 { color: var(--strong); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
+  .slab p { margin: 0; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: var(--space) 0 0; }
+  li { border: 1px solid var(--line); padding: 0.15rem 0.6rem; font-size: 0.8rem; color: var(--strong); }
+
+  @media (max-width: 48rem) {
+    .slabs { padding: calc(var(--space) * 2) var(--space); }
+  }
+</style>

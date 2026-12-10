@@ -49,7 +49,7 @@ import { directions } from "./content";
 
   document.addEventListener("keydown", (e) => {
     const t = e.target as HTMLElement;
-    if (e.altKey || e.ctrlKey || e.metaKey || t.closest("input, textarea, [contenteditable], [data-own-arrows]")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || t.closest("input, textarea, [contenteditable]")) return;
     if (e.key === "ArrowLeft") step(-1);
     if (e.key === "ArrowRight") step(1);
   });

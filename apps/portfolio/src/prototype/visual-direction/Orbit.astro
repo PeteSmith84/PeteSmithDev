@@ -1,0 +1,93 @@
+---
+/** PROTOTYPE variant L: orbit. Name beside a slowly turning system of rings with the skills in orbit, then two plain columns. */
+import { experience, hero, project } from "./content";
+
+const rings = [
+  { r: 6, skills: experience.skills.slice(0, 2), secs: 40 },
+  { r: 10, skills: [...experience.skills.slice(2), ...project.skills.slice(0, 1)], secs: 60 },
+  { r: 14, skills: project.skills.slice(1), secs: 90 },
+];
+---
+
+<div class="orbit">
+  <header class="hero">
+    <div class="text">
+      <p class="role">{hero.role}</p>
+      <h1>{hero.name}</h1>
+      <p class="pitch">{hero.pitch}</p>
+      <nav aria-label="Sections">
+        <a href="#l-experience">Experience</a>
+        <a href="#l-projects">Projects</a>
+      </nav>
+    </div>
+    <div class="system" aria-hidden="true">
+      <span class="core"></span>
+      {rings.map((ring) => (
+        <div class="ring" style={`--r: ${ring.r}em; --secs: ${ring.secs}s`}>
+          {ring.skills.map((s, i) => (
+            <span class="moon" style={`--a: ${(360 / ring.skills.length) * i + ring.r * 10}deg`}><span>{s}</span></span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </header>
+
+  <div class="cols">
+    <section id="l-experience" aria-labelledby="l-experience-h">
+      <h2 id="l-experience-h">Experience</h2>
+      <p class="meta">{experience.dates}</p>
+      <h3>{experience.title}, {experience.company}</h3>
+      <p>{experience.summary}</p>
+      <p class="meta">{experience.skills.join(" · ")}</p>
+    </section>
+    <section id="l-projects" aria-labelledby="l-projects-h">
+      <h2 id="l-projects-h">Projects</h2>
+      <h3><a href={project.href}>{project.title}</a></h3>
+      <p>{project.summary}</p>
+      <p class="meta">{project.skills.join(" · ")}</p>
+    </section>
+  </div>
+</div>
+
+<style>
+  .orbit {
+    --bg: #0b0a10;
+    --text: #a1a1aa;
+    --strong: #fafaf9;
+    --gold: #e9c46a;
+    --ring: rgb(233 196 106 / 0.18);
+    --space: 1.5rem;
+
+    background: radial-gradient(50rem circle at 75% 40%, #17141f, var(--bg) 70%);
+    color: var(--text);
+    font: 400 1rem/1.65 "Plus Jakarta Sans", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: calc(var(--space) * 2); min-height: 100vh; padding: 0 calc(var(--space) * 3); }
+  .role { color: var(--gold); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; margin: 0; }
+  h1 { color: var(--strong); font-size: clamp(3rem, 7vw, 6rem); font-weight: 700; line-height: 1; letter-spacing: -0.035em; margin: var(--space) 0; }
+  .pitch { font-size: 1.15rem; max-width: 26rem; margin: 0; }
+  nav { display: flex; gap: var(--space); margin-top: calc(var(--space) * 2); }
+  a { color: var(--strong); text-decoration-color: var(--gold); text-underline-offset: 5px; }
+
+  .system { position: relative; justify-self: center; width: 30em; height: 30em; font-size: min(1rem, 2.8vw); }
+  .core { position: absolute; inset: 50%; width: 1.25rem; height: 1.25rem; margin: -0.625rem; border-radius: 50%; background: var(--gold); box-shadow: 0 0 60px 20px rgb(233 196 106 / 0.25); }
+  .ring { position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border: 1px solid var(--ring); border-radius: 50%; animation: spin var(--secs) linear infinite; }
+  .moon { position: absolute; left: 50%; top: 50%; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1)); }
+  .moon span { display: block; translate: -50% -50%; white-space: nowrap; padding: 0.2rem 0.7rem; border: 1px solid var(--ring); border-radius: 999px; background: var(--bg); color: var(--strong); font-size: 0.75em; animation: spin var(--secs) linear infinite reverse; }
+  @keyframes spin { to { rotate: 360deg; } }
+  @media (prefers-reduced-motion: reduce) { .ring, .moon span { animation: none; } }
+
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: calc(var(--space) * 3); padding: calc(var(--space) * 2) calc(var(--space) * 3) calc(var(--space) * 4); border-top: 1px solid var(--ring); }
+  h2 { color: var(--gold); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; margin: 0 0 var(--space); }
+  h3 { color: var(--strong); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; margin: 0.25rem 0 0.75rem; }
+  section p { margin: 0 0 0.75rem; }
+  .meta { font-size: 0.85rem; }
+
+  @media (max-width: 48rem) {
+    .hero { grid-template-columns: 1fr; padding: calc(var(--space) * 3) var(--space); min-height: auto; }
+    .cols { padding: calc(var(--space) * 2) var(--space); }
+  }
+</style>

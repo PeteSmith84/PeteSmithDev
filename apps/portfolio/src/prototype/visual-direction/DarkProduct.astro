@@ -1,5 +1,5 @@
 ---
-/** PROTOTYPE variant F: dark product. Sticky top bar, centred hero, experience as a timeline, project as a feature card. */
+/** PROTOTYPE variant F: dark product. Sticky top bar, centred hero lit by a cursor spotlight, experience as a timeline, project as a feature card. */
 import { experience, hero, project } from "./content";
 ---
 
@@ -44,6 +44,15 @@ import { experience, hero, project } from "./content";
   </main>
 </div>
 
+<script>
+  const product = document.querySelector<HTMLElement>(".product")!;
+  product.addEventListener("pointermove", (e) => {
+    const r = product.getBoundingClientRect();
+    product.style.setProperty("--x", `${e.clientX - r.left}px`);
+    product.style.setProperty("--y", `${e.clientY - r.top}px`);
+  });
+</script>
+
 <style>
   .product {
     --bg: #0a0a0a;
@@ -54,7 +63,7 @@ import { experience, hero, project } from "./content";
     --accent: #f59e0b;
     --space: 1.5rem;
 
-    background: var(--bg);
+    background: radial-gradient(40rem circle at var(--x, 50%) var(--y, 20rem), rgb(245 158 11 / 0.12), transparent 60%), var(--bg);
     color: var(--text);
     font: 400 1rem/1.65 "Geist", system-ui, sans-serif;
     min-height: 100vh;

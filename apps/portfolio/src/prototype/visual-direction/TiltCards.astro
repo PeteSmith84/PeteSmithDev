@@ -1,0 +1,104 @@
+---
+/** PROTOTYPE variant P: tilt cards. A left-aligned statement hero, then big cards that tilt in 3D toward the cursor with a moving sheen. */
+import { experience, hero, project } from "./content";
+---
+
+<div class="tilt">
+  <header class="hero">
+    <h1>{hero.name}<span>.</span></h1>
+    <p class="pitch">{hero.role}. {hero.pitch}</p>
+    <nav aria-label="Sections">
+      <a href="#p-experience">Experience</a>
+      <a href="#p-projects">Projects</a>
+    </nav>
+  </header>
+
+  <div class="deck">
+    <section id="p-experience" class="card" aria-labelledby="p-experience-h">
+      <h2 id="p-experience-h">Experience</h2>
+      <p class="meta">{experience.dates}</p>
+      <h3>{experience.title}</h3>
+      <p class="company">{experience.company}</p>
+      <p>{experience.summary}</p>
+      <ul>{experience.skills.map((s) => <li>{s}</li>)}</ul>
+    </section>
+    <section id="p-projects" class="card" aria-labelledby="p-projects-h">
+      <h2 id="p-projects-h">Projects</h2>
+      <p class="meta">Featured</p>
+      <h3><a href={project.href}>{project.title}</a></h3>
+      <p>{project.summary}</p>
+      <ul>{project.skills.map((s) => <li>{s}</li>)}</ul>
+    </section>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".tilt .card").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--rx", `${(0.5 - y) * 10}deg`);
+      card.style.setProperty("--ry", `${(x - 0.5) * 12}deg`);
+      card.style.setProperty("--mx", `${x * 100}%`);
+      card.style.setProperty("--my", `${y * 100}%`);
+    });
+    card.addEventListener("pointerleave", () => {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  });
+</script>
+
+<style>
+  .tilt {
+    --bg: #0c0d10;
+    --card: #15171c;
+    --line: #262a33;
+    --text: #9ca3af;
+    --strong: #f9fafb;
+    --accent: #3b82f6;
+    --space: 1.5rem;
+
+    background: var(--bg);
+    color: var(--text);
+    font: 400 1rem/1.65 "Figtree", system-ui, sans-serif;
+    min-height: 100vh;
+    padding: calc(var(--space) * 4) calc(var(--space) * 3);
+  }
+
+  .hero { max-width: 60rem; }
+  h1 { color: var(--strong); font-size: clamp(3rem, 8vw, 7rem); font-weight: 800; line-height: 1; letter-spacing: -0.045em; margin: 0; }
+  h1 span { color: var(--accent); }
+  .pitch { font-size: clamp(1.15rem, 2vw, 1.5rem); max-width: 38rem; margin: var(--space) 0 0; }
+  nav { display: flex; gap: var(--space); margin-top: calc(var(--space) * 1.5); }
+  a { color: var(--strong); text-decoration-color: var(--accent); text-underline-offset: 5px; }
+
+  .deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: calc(var(--space) * 1.5); margin-top: calc(var(--space) * 4); perspective: 1000px; }
+  .card {
+    position: relative;
+    padding: calc(var(--space) * 2);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    background: var(--card);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.2s ease-out, border-color 0.2s;
+    box-shadow: 0 30px 60px rgb(0 0 0 / 0.4);
+  }
+  .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.2s; background: radial-gradient(24rem circle at var(--mx, 50%) var(--my, 50%), rgb(59 130 246 / 0.18), transparent 60%); }
+  .card:hover { border-color: rgb(59 130 246 / 0.5); }
+  .card:hover::before { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .card { transform: none; } }
+
+  h2 { color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin: 0 0 var(--space); }
+  .meta { font-size: 0.85rem; margin: 0; }
+  h3 { color: var(--strong); font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 0.25rem 0; }
+  .company { color: var(--strong); margin: 0 0 var(--space); }
+  .card > p:not(.meta, .company) { margin: var(--space) 0 0; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: var(--space) 0 0; }
+  li { padding: 0.2rem 0.75rem; border-radius: 999px; background: rgb(59 130 246 / 0.12); color: #93c5fd; font-size: 0.8rem; }
+
+  @media (max-width: 48rem) {
+    .tilt { padding: calc(var(--space) * 2) var(--space); }
+  }
+</style>

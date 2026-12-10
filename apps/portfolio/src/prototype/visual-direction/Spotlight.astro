@@ -1,5 +1,5 @@
 ---
-/** PROTOTYPE variant H: spotlight. Full-screen cinematic hero lit by a cursor spotlight, then a sideways-scrolling reel of panels. */
+/** PROTOTYPE variant H: spotlight. Full-screen cinematic hero lit by a cursor spotlight, then two large panels side by side. */
 import { experience, hero, project } from "./content";
 ---
 
@@ -14,7 +14,7 @@ import { experience, hero, project } from "./content";
     </nav>
   </header>
 
-  <div class="reel" data-own-arrows>
+  <div class="panels">
     <section id="h-experience" class="panel" aria-labelledby="h-experience-h">
       <p class="index" aria-hidden="true">01</p>
       <h2 id="h-experience-h">Experience</h2>
@@ -74,19 +74,14 @@ import { experience, hero, project } from "./content";
   nav { display: flex; gap: calc(var(--space) * 1.5); margin-top: calc(var(--space) * 2); }
   a { color: var(--strong); text-decoration: none; border-bottom: 1px solid var(--accent); }
 
-  .reel {
+  .panels {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 70vw;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
     gap: var(--space);
     padding: 0 calc(var(--space) * 3) calc(var(--space) * 3);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 calc(var(--space) * 3);
   }
   .panel {
     position: relative;
-    scroll-snap-align: start;
     min-height: 26rem;
     padding: calc(var(--space) * 2);
     background: linear-gradient(160deg, #1c1917, #0c0a09);
@@ -102,7 +97,6 @@ import { experience, hero, project } from "./content";
   .skills { color: var(--strong); font-size: 0.85rem; letter-spacing: 0.05em; }
 
   @media (max-width: 48rem) {
-    .stage, .reel { padding-left: var(--space); padding-right: var(--space); }
-    .reel { grid-auto-columns: 85vw; }
+    .stage, .panels { padding-left: var(--space); padding-right: var(--space); }
   }
 </style>
