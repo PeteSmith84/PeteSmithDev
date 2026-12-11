@@ -4,3 +4,4 @@ export { default as Card } from "./Card.astro";
 export { default as Link } from "./Link.astro";
 export { default as Header } from "./Header.astro";
 export { default as Footer } from "./Footer.astro";
+export { default as Orbit } from "./Orbit.astro";

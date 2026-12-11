@@ -1,0 +1,122 @@
+---
+/** A hero: slot content centred in front of a flat orbit of skill pills on three rings, which spins and tilts toward the pointer unless reduced motion is preferred. Phones show the two inner rings below the content. */
+interface Props {
+  skills: string[];
+}
+
+const { skills } = Astro.props;
+const rings = [
+  { radius: 22, speed: "--orbit-inner", skills: skills.slice(0, 3) },
+  { radius: 29, speed: "--orbit-middle", skills: skills.slice(3, 7) },
+  { radius: 36, speed: "--orbit-outer", skills: skills.slice(7) },
+];
+---
+
+<div data-orbit class="orbit grid justify-items-center overflow-x-clip px-2 pt-10 pb-2 text-center sm:pb-10">
+  <div aria-hidden="true" class="system col-start-1 row-start-2 w-full max-sm:[--extent:22] sm:row-start-1">
+    <div class="stage">
+      {rings.map((ring, index) => (
+        <div class:list={["ring rounded-full border border-accent/24", index === 2 && "max-sm:hidden"]} style={`--radius: ${ring.radius}; --speed: var(${ring.speed})`}>
+          {ring.skills.map((skill, i) => (
+            <span class="moon" style={`--angle: ${(360 / ring.skills.length) * i + ring.radius * 7}deg`}><span class="pill rounded-pill border border-edge bg-glass px-1 text-chip whitespace-nowrap backdrop-blur-pill">{skill}</span></span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="core relative z-1 col-start-1 row-start-1 max-w-column self-center">
+    <slot />
+  </div>
+</div>
+
+<script>
+  /** Records the pointer's lean on every Orbit; the stylesheet applies it only when motion is allowed. */
+  const aim = (x: number, y: number) => {
+    for (const orbit of document.querySelectorAll<HTMLElement>("[data-orbit]")) {
+      orbit.style.setProperty("--pointer-x", `${(y / innerHeight - 0.5) * 10}deg`);
+      orbit.style.setProperty("--pointer-y", `${(x / innerWidth - 0.5) * 16}deg`);
+    }
+  };
+  addEventListener("pointermove", (event) => {
+    if (event.pointerType === "mouse") aim(event.clientX, event.clientY);
+  });
+  addEventListener("touchmove", (event) => aim(event.touches[0].clientX, event.touches[0].clientY), { passive: true });
+</script>
+
+<style>
+  .orbit {
+    --rest: 74deg;
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    --unit: min(var(--text-base), 1.35vw);
+  }
+
+  .system {
+    --extent: 34;
+    height: calc(var(--unit) * var(--extent));
+    perspective: var(--perspective-orbit);
+  }
+
+  .stage {
+    position: relative;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--rest) + var(--tilt-x))) rotateY(var(--tilt-y));
+  }
+
+  .ring {
+    position: absolute;
+    width: calc(var(--unit) * var(--radius) * 2);
+    height: calc(var(--unit) * var(--radius) * 2);
+    margin: calc(var(--unit) * var(--radius) * -1);
+    transform-style: preserve-3d;
+  }
+
+  .moon {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-style: preserve-3d;
+    transform: rotate(var(--angle)) translateY(calc(var(--unit) * var(--radius) * -1)) rotate(calc(var(--angle) * -1));
+  }
+
+  /* Counter-rotated against the stage's tilt and the ring's spin, so each pill faces the viewer upright. */
+  .pill {
+    display: block;
+    translate: -50% -50%;
+    transform: rotateY(calc(var(--tilt-y) * -1)) rotateX(calc((var(--rest) + var(--tilt-x)) * -1));
+  }
+
+  .core {
+    text-shadow: 0 0 calc(var(--spacing) * 3) var(--color-page);
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .orbit {
+      --tilt-x: var(--pointer-x, 0deg);
+      --tilt-y: var(--pointer-y, 0deg);
+    }
+
+    .ring {
+      animation: orbit-spin var(--speed) linear infinite;
+    }
+
+    .pill {
+      animation: orbit-spin var(--speed) linear infinite reverse;
+    }
+
+    .stage,
+    .pill {
+      transition: transform var(--transition-duration-tilt) var(--ease-tilt);
+    }
+  }
+
+  @keyframes orbit-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+</style>

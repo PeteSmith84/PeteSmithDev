@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import { Card, Footer, Header, Link, Section } from "@petesmith84/design-system";
+import { Card, Footer, Header, Link, Orbit, Section } from "@petesmith84/design-system";
 import "../styles/global.css";
 
 const experience = (await getCollection("experience")).sort((a, b) => b.data.start.getTime() - a.data.start.getTime());
@@ -19,6 +19,9 @@ const contacts = [
   // shortcut: placeholder until Pete's profile URL is known, replace before launch (#13).
   { href: "https://www.linkedin.com/in/", label: "LinkedIn" },
 ];
+// shortcut: placeholder pitch and skills until #22 settles them, replace when it lands.
+const pitch = "I build full-stack .NET platforms.";
+const skills = ["C#", ".NET", "Angular", "SQL Server", "Azure", "TypeScript", "ASP.NET Core", "EF Core", "Playwright", "Docker", "KQL", "Agentic AI"];
 const title = "Pete Smith";
 const description = "Pete Smith, software engineer: experience, projects and how to get in touch.";
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -38,7 +41,10 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
   <body>
     <Header links={navLinks} />
     <main>
-      <h1 class="sr-only">Pete Smith</h1>
+      <Orbit skills={skills}>
+        <p class="text-meta text-accent">Pete Smith · Full-stack .NET developer</p>
+        <h1 class="mt-2 text-display tracking-display font-semibold text-balance text-strong">{pitch}</h1>
+      </Orbit>
       <Section id="about" title="About">
         <p class="mx-auto max-w-column px-2">Placeholder: a short bio of Pete, a software engineer, goes here.</p>
       </Section>

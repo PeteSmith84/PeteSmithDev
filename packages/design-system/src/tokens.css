@@ -64,6 +64,7 @@
   /* Motion values only: keyframes, tilt and orbit behaviour and reduced-motion gating live with the components that move. */
   --rotate-tilt: 5deg;
   --perspective-tilt: 900px;
+  --perspective-orbit: 1400px;
   --transition-duration-tilt: 0.2s;
   --ease-tilt: ease-out;
   --orbit-inner: 60s;
