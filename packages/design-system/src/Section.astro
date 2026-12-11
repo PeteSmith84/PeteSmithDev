@@ -18,7 +18,8 @@ const headingId = `${id}-heading`;
 <style>
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      section {
+      /* The children move, not the section: an in-page link scrolls to the section's box, which must sit still. */
+      section > :global(*) {
         /* Longhands: minified, the shorthand puts view() inside `animation`, which Chromium rejects. */
         animation-name: section-reveal;
         animation-fill-mode: both;

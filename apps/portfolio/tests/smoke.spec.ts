@@ -23,7 +23,7 @@ const viewTransitionOnNavigate = async (page: Page) => {
   await page.evaluate(() => new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))));
   await page.evaluate(() => { location.href = "/?again"; });
   await page.waitForURL("/?again");
-  return page.evaluate(() => sessionStorage.getItem("transitioned") === "true");
+  return page.evaluate(() => sessionStorage.getItem("transitioned"));
 };
 
 test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violations", async ({ page, baseURL }) => {
@@ -81,6 +81,10 @@ test("Header nav moves focus and scroll to each section by keyboard, with a visi
     const heading = (await section.getByRole("heading", { level: 2 }).boundingBox())!;
     expect(heading.y).toBeGreaterThanOrEqual(headerBottom.y + headerBottom.height);
     await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
+    const scrollPadding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+    // About, at the top of the page, cannot scroll as far as the padding.
+    const restingTop = Math.min(scrollPadding, await section.evaluate((element: HTMLElement) => element.offsetTop));
+    expect(Math.round((await section.boundingBox())!.y), name).toBeGreaterThanOrEqual(restingTop);
   }
 });
 
@@ -138,14 +142,14 @@ test("Portfolio fits a 390px phone without sideways scroll", async ({ page }) =>
 test("Sections reveal as they scroll into view", async ({ page }) => {
   await page.goto("/");
 
-  const contact = page.getByRole("region", { name: "Contact" });
-  await expect(contact).toHaveCSS("translate", `0px ${spacingPx * 2}px`);
-  await contact.scrollIntoViewIfNeeded();
-  await expect(contact).toHaveCSS("translate", "0px");
+  const heading = page.getByRole("region", { name: "Contact" }).getByRole("heading", { level: 2 });
+  await expect(heading).toHaveCSS("translate", `0px ${spacingPx * 2}px`);
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toHaveCSS("translate", "0px");
 });
 
 test("Navigating within the site runs a view transition", async ({ page }) => {
-  expect(await viewTransitionOnNavigate(page)).toBe(true);
+  expect(await viewTransitionOnNavigate(page)).toBe("true");
 });
 
 test("With reduced motion, no animations, transitions or view transitions run", async ({ page }) => {
@@ -154,14 +158,20 @@ test("With reduced motion, no animations, transitions or view transitions run", 
   await page.getByRole("region", { name: "Contact" }).scrollIntoViewIfNeeded();
 
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  expect(await viewTransitionOnNavigate(page)).toBe(false);
+  expect(await viewTransitionOnNavigate(page)).toBe("false");
 });
 
 test("Text part way through its reveal still passes axe", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
-  await page.mouse.wheel(0, 96);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(96);
+  const cards = page.getByRole("region", { name: "Projects" }).getByRole("list").first();
+  await cards.evaluate((element: HTMLElement) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight + element.offsetHeight / 4));
+  const offset = await cards.evaluate(async (element) => {
+    await new Promise(requestAnimationFrame);
+    return parseFloat(getComputedStyle(element).translate.split(" ")[1]);
+  });
+  expect(offset).toBeGreaterThan(0);
+  expect(offset).toBeLessThan(spacingPx * 2);
 
   expect(await axeViolations(page)).toEqual([]);
 });
