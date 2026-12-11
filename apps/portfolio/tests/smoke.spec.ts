@@ -196,18 +196,21 @@ test("Once reduced motion is preferred, no animations, transitions or view trans
 });
 
 test("The skill orbit spins, and stops when reduced motion is preferred", async ({ page }) => {
-  const orbitDurations = () =>
-    page.locator("[data-orbit]").evaluate((orbit) => orbit.getAnimations({ subtree: true }).map((animation) => animation.effect!.getTiming().duration));
+  const orbitAnimations = () =>
+    page.locator("[data-orbit]").evaluate((orbit) =>
+      orbit.getAnimations({ subtree: true }).map((animation) => ({ spin: animation instanceof CSSAnimation, duration: animation.effect!.getTiming().duration })),
+    );
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const durations = await orbitDurations();
+  // Tilt transitions may run beside the spins: headless Linux Chromium sends a pointermove at (0, 0) on load.
+  const spins = (await orbitAnimations()).filter((animation) => animation.spin).map((animation) => animation.duration);
   // Three rings, each counter-spinning its pills: 3 + 12.
-  expect(durations).toHaveLength(15);
+  expect(spins).toHaveLength(15);
   expect(orbitMs).toHaveLength(3);
-  expect(new Set(durations)).toEqual(new Set(orbitMs));
+  expect(new Set(spins)).toEqual(new Set(orbitMs));
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await orbitDurations()).toEqual([]);
+  expect(await orbitAnimations()).toEqual([]);
 });
 
 test("The skill orbit tilts toward the mouse, and stops tilting when reduced motion is preferred", async ({ page }) => {

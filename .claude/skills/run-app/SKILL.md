@@ -21,3 +21,4 @@ The same `SMOKE_PORT=<port>` prefix runs the real smoke suite: add `-g "<test na
 
 - Every run builds into the same `apps/<app>/dist`. A run that starts while yours is reading can swap the build under you. When a result surprises you, run it again before you trust it.
 - `page.mouse.move` fires no event outside the viewport: a 1280px-wide page takes x from 0 to 1279.
+- CI runs headless Chromium on Linux, which can send a `pointermove` at (0, 0) on load; Windows does not. To reproduce a CI-only failure, start Docker Desktop and run the suite in `mcr.microsoft.com/playwright:v<installed version>-noble` with `--cpus=2`, from a tar of `git ls-files` (`tar --force-local` on Windows), after `npm i -g pnpm` and `pnpm install --frozen-lockfile`.
