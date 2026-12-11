@@ -185,9 +185,10 @@ test("Navigating within the site runs a view transition", async ({ page }) => {
   expect(await viewTransitionOnNavigate(page)).toBe("true");
 });
 
-test("With reduced motion, no animations, transitions or view transitions run", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("Once reduced motion is preferred, no animations, transitions or view transitions run", async ({ page }) => {
+  // Switched after load: motion gated only at load would keep running.
   await page.goto("/");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("region", { name: "Contact" }).scrollIntoViewIfNeeded();
 
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
