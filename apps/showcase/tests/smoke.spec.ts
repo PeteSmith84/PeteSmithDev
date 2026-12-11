@@ -50,7 +50,9 @@ test("Showcase tilt previews apply the tilt tokens", async ({ page }) => {
   await page.goto("/");
 
   const value = (name: string) => tokens.find((token) => token.name === name)!.value;
-  await expect(page.locator('[data-token="--perspective-tilt"]')).toHaveCSS("perspective", value("--perspective-tilt"));
+  const perspectives = tokens.filter((token) => token.name.startsWith("--perspective-"));
+  expect(perspectives.length).toBeGreaterThan(1);
+  for (const { name, value } of perspectives) await expect(page.locator(`[data-token="${name}"]`)).toHaveCSS("perspective", value);
 
   const box = page.locator('[data-token="--rotate-tilt"] > div');
   const tilted = await box.evaluate((element, angle) => {

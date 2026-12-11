@@ -8,6 +8,8 @@ const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/d
 const accentHex = tokensCss.match(/--color-accent:\s*#(\w{6});/)![1];
 const accent = `rgb(${accentHex.match(/../g)!.map((pair) => parseInt(pair, 16)).join(", ")})`;
 const spacingPx = parseFloat(tokensCss.match(/--spacing:\s*([\d.]+)rem;/)![1]) * 16;
+const orbitPerspective = tokensCss.match(/--perspective-orbit:\s*([^;]+);/)![1];
+const orbitMs = [...tokensCss.matchAll(/--orbit-\w+:\s*([\d.]+)s;/g)].map(([, seconds]) => parseFloat(seconds) * 1000);
 
 // Smoke tests stay offline: every off-site request, the analytics beacon included, is aborted.
 test.beforeEach(({ page, baseURL }) => page.route((url) => !url.href.startsWith(baseURL!), (route) => route.abort()));
@@ -47,6 +49,37 @@ test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violatio
   await expect(page.locator(`script[src="${beacon}"]`)).toHaveAttribute("data-cf-beacon", /"token":/);
 
   expect(await axeViolations(page)).toEqual([]);
+});
+
+test("Portfolio opens on the pitch as its only h1, with the skill orbit hidden from assistive tech", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("I build full-stack .NET platforms.");
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.getByText("Pete Smith · Full-stack .NET developer")).toBeVisible();
+  await expect(page.getByText("Agentic AI")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Agentic AI", { exact: true }).locator("xpath=ancestor::*[@aria-hidden='true']")).toHaveCount(1);
+});
+
+test("The skill orbit turns behind the pitch on desktop, and below it with two rings on a phone", async ({ page }) => {
+  const pitch = page.getByRole("heading", { level: 1 });
+  const orbit = page.locator("[data-orbit] > [aria-hidden='true']");
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(orbit).toHaveCSS("perspective", orbitPerspective);
+  const [desktopPitch, desktopOrbit] = [(await pitch.boundingBox())!, (await orbit.boundingBox())!];
+  expect(desktopOrbit.y).toBeLessThan(desktopPitch.y);
+  expect(desktopOrbit.y + desktopOrbit.height).toBeGreaterThan(desktopPitch.y + desktopPitch.height);
+  await expect(page.getByText("Agentic AI")).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [phonePitch, phoneOrbit] = [(await pitch.boundingBox())!, (await orbit.boundingBox())!];
+  expect(phoneOrbit.y).toBeGreaterThanOrEqual(phonePitch.y + phonePitch.height);
+  // Two rings need 22 orbit units of 1.35vw, about 116px at 390px, not the desktop's 34.
+  expect(phoneOrbit.height).toBeCloseTo(116, 0);
+  await expect(page.getByText("ASP.NET Core")).toBeVisible();
+  await expect(page.getByText("Agentic AI")).toBeHidden();
 });
 
 test("Portfolio shows one Card per experience and project content file", async ({ page }) => {
@@ -152,13 +185,55 @@ test("Navigating within the site runs a view transition", async ({ page }) => {
   expect(await viewTransitionOnNavigate(page)).toBe("true");
 });
 
-test("With reduced motion, no animations, transitions or view transitions run", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("Once reduced motion is preferred, no animations, transitions or view transitions run", async ({ page }) => {
+  // Switched after load: motion gated only at load would keep running.
   await page.goto("/");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("region", { name: "Contact" }).scrollIntoViewIfNeeded();
 
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect(await viewTransitionOnNavigate(page)).toBe("false");
+});
+
+test("The skill orbit spins, and stops when reduced motion is preferred", async ({ page }) => {
+  const orbitAnimations = () =>
+    page.locator("[data-orbit]").evaluate((orbit) =>
+      orbit.getAnimations({ subtree: true }).map((animation) => ({ spin: animation instanceof CSSAnimation, duration: animation.effect!.getTiming().duration })),
+    );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  // Tilt transitions may run beside the spins: headless Linux Chromium sends a pointermove at (0, 0) on load.
+  const spins = (await orbitAnimations()).filter((animation) => animation.spin).map((animation) => animation.duration);
+  // Three rings, each counter-spinning its pills: 3 + 12.
+  expect(spins).toHaveLength(15);
+  expect(orbitMs).toHaveLength(3);
+  expect(new Set(spins)).toEqual(new Set(orbitMs));
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await orbitAnimations()).toEqual([]);
+});
+
+test("The skill orbit tilts toward the mouse, and stops tilting when reduced motion is preferred", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const stage = page.locator("[data-orbit] > [aria-hidden='true'] > *");
+  const computed = (transform: string) =>
+    stage.evaluate((element, transform) => {
+      const probe = document.createElement("div");
+      probe.style.transform = transform;
+      element.append(probe);
+      const value = getComputedStyle(probe).transform;
+      probe.remove();
+      return value;
+    }, transform);
+
+  // (1200, 80) in 1280 x 800 leans the 74deg resting stage 4deg up and 7deg right.
+  await page.mouse.move(1200, 80);
+  await expect(stage).toHaveCSS("transform", await computed("rotateX(70deg) rotateY(7deg)"));
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(100, 700);
+  await expect(stage).toHaveCSS("transform", await computed("rotateX(74deg)"));
 });
 
 test("Text part way through its reveal still passes axe", async ({ page }) => {

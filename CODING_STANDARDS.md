@@ -7,6 +7,11 @@ Judgement calls the reviewer applies. Settled here so they are not raised again;
 - A test compares a computed value against the Design Token's value read from `tokens.css`, the way the blur test does. "Is set at all" checks (`not none`, `toBeTruthy`) pass on wrong values.
 - Each app keeps its own Playwright config, axe block and smoke helpers. Copying between the two apps is accepted; a shared helper would be a third package.
 
+## Components
+
+- A Component sets each property in one place: its scoped `<style>` or its utility classes. Scoped styles are unlayered, so they always beat a utility on the same property. `tokens-only.test.ts` checks custom properties; other properties are the reviewer's call.
+- A breakpoint in a scoped `<style>` is `@variant max-sm { … }` under `@reference "tailwindcss";`, so it uses Tailwind's breakpoint rather than a hard-coded width.
+
 ## Showcase
 
 - Group headings live in `index.astro` and drawings in `TokenPreview.astro`: a new namespace needs both, as two separate edits.

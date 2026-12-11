@@ -28,7 +28,7 @@ const sample = "I build full-stack .NET platforms.";
   </div>
 )}
 {(kind === "rotate" || kind === "perspective") && (
-  <div data-token={name} class="perspective-tilt">
+  <div data-token={name} style={`perspective: var(${kind === "perspective" ? name : "--perspective-tilt"})`}>
     <div class="h-6 w-8 rounded-card border border-edge bg-glass rotate-x-tilt -rotate-y-tilt" />
   </div>
 )}
