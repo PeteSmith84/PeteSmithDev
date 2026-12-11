@@ -13,7 +13,7 @@ const rings = [
 ---
 
 <div data-orbit class="orbit grid justify-items-center overflow-x-clip px-2 pt-10 pb-2 text-center sm:pb-10">
-  <div aria-hidden="true" class="system col-start-1 row-start-2 w-full [--extent:34] max-sm:[--extent:22] sm:row-start-1">
+  <div aria-hidden="true" class="system col-start-1 row-start-2 w-full sm:row-start-1">
     <div class="stage">
       {rings.map((ring, ringIndex) => (
         <div class:list={["ring rounded-full border border-accent/24", ringIndex === 2 && "max-sm:hidden"]} style={`--radius: ${ring.radius}; --speed: var(${ring.speed})`}>
@@ -44,6 +44,8 @@ const rings = [
 </script>
 
 <style>
+  @reference "tailwindcss";
+
   .orbit {
     --resting-tilt: 74deg;
     --tilt-x: 0deg;
@@ -52,8 +54,13 @@ const rings = [
   }
 
   .system {
+    --extent: 34;
     height: calc(var(--unit) * var(--extent));
     perspective: var(--perspective-orbit);
+
+    @variant max-sm {
+      --extent: 22;
+    }
   }
 
   .stage {
