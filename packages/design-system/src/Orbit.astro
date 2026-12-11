@@ -13,12 +13,12 @@ const rings = [
 ---
 
 <div data-orbit class="orbit grid justify-items-center overflow-x-clip px-2 pt-10 pb-2 text-center sm:pb-10">
-  <div aria-hidden="true" class="system col-start-1 row-start-2 w-full max-sm:[--extent:22] sm:row-start-1">
+  <div aria-hidden="true" class="system col-start-1 row-start-2 w-full [--extent:34] max-sm:[--extent:22] sm:row-start-1">
     <div class="stage">
-      {rings.map((ring, index) => (
-        <div class:list={["ring rounded-full border border-accent/24", index === 2 && "max-sm:hidden"]} style={`--radius: ${ring.radius}; --speed: var(${ring.speed})`}>
-          {ring.skills.map((skill, i) => (
-            <span class="moon" style={`--angle: ${(360 / ring.skills.length) * i + ring.radius * 7}deg`}><span class="pill rounded-pill border border-edge bg-glass px-1 text-chip whitespace-nowrap backdrop-blur-pill">{skill}</span></span>
+      {rings.map((ring, ringIndex) => (
+        <div class:list={["ring rounded-full border border-accent/24", ringIndex === 2 && "max-sm:hidden"]} style={`--radius: ${ring.radius}; --speed: var(${ring.speed})`}>
+          {ring.skills.map((skill, skillIndex) => (
+            <span class="moon" style={`--angle: ${(360 / ring.skills.length) * skillIndex + ring.radius * 7}deg`}><span class="pill rounded-pill border border-edge bg-glass px-1 text-chip whitespace-nowrap backdrop-blur-pill">{skill}</span></span>
           ))}
         </div>
       ))}
@@ -45,14 +45,13 @@ const rings = [
 
 <style>
   .orbit {
-    --rest: 74deg;
+    --resting-tilt: 74deg;
     --tilt-x: 0deg;
     --tilt-y: 0deg;
     --unit: min(var(--text-base), 1.35vw);
   }
 
   .system {
-    --extent: 34;
     height: calc(var(--unit) * var(--extent));
     perspective: var(--perspective-orbit);
   }
@@ -64,14 +63,15 @@ const rings = [
     width: 0;
     height: 0;
     transform-style: preserve-3d;
-    transform: rotateX(calc(var(--rest) + var(--tilt-x))) rotateY(var(--tilt-y));
+    transform: rotateX(calc(var(--resting-tilt) + var(--tilt-x))) rotateY(var(--tilt-y));
   }
 
   .ring {
+    --reach: calc(var(--unit) * var(--radius));
     position: absolute;
-    width: calc(var(--unit) * var(--radius) * 2);
-    height: calc(var(--unit) * var(--radius) * 2);
-    margin: calc(var(--unit) * var(--radius) * -1);
+    width: calc(var(--reach) * 2);
+    height: calc(var(--reach) * 2);
+    margin: calc(var(--reach) * -1);
     transform-style: preserve-3d;
   }
 
@@ -80,14 +80,14 @@ const rings = [
     left: 50%;
     top: 50%;
     transform-style: preserve-3d;
-    transform: rotate(var(--angle)) translateY(calc(var(--unit) * var(--radius) * -1)) rotate(calc(var(--angle) * -1));
+    transform: rotate(var(--angle)) translateY(calc(var(--reach) * -1)) rotate(calc(var(--angle) * -1));
   }
 
   /* Counter-rotated against the stage's tilt and the ring's spin, so each pill faces the viewer upright. */
   .pill {
     display: block;
     translate: -50% -50%;
-    transform: rotateY(calc(var(--tilt-y) * -1)) rotateX(calc((var(--rest) + var(--tilt-x)) * -1));
+    transform: rotateY(calc(var(--tilt-y) * -1)) rotateX(calc((var(--resting-tilt) + var(--tilt-x)) * -1));
   }
 
   .core {

@@ -8,6 +8,8 @@ const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/d
 const accentHex = tokensCss.match(/--color-accent:\s*#(\w{6});/)![1];
 const accent = `rgb(${accentHex.match(/../g)!.map((pair) => parseInt(pair, 16)).join(", ")})`;
 const spacingPx = parseFloat(tokensCss.match(/--spacing:\s*([\d.]+)rem;/)![1]) * 16;
+const orbitPerspective = tokensCss.match(/--perspective-orbit:\s*([^;]+);/)![1];
+const orbitMs = [...tokensCss.matchAll(/--orbit-\w+:\s*([\d.]+)s;/g)].map(([, seconds]) => parseFloat(seconds) * 1000);
 
 // Smoke tests stay offline: every off-site request, the analytics beacon included, is aborted.
 test.beforeEach(({ page, baseURL }) => page.route((url) => !url.href.startsWith(baseURL!), (route) => route.abort()));
@@ -65,6 +67,7 @@ test("The skill orbit turns behind the pitch on desktop, and below it with two r
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
+  await expect(orbit).toHaveCSS("perspective", orbitPerspective);
   const [desktopPitch, desktopOrbit] = [(await pitch.boundingBox())!, (await orbit.boundingBox())!];
   expect(desktopOrbit.y).toBeLessThan(desktopPitch.y);
   expect(desktopOrbit.y + desktopOrbit.height).toBeGreaterThan(desktopPitch.y + desktopPitch.height);
@@ -73,6 +76,8 @@ test("The skill orbit turns behind the pitch on desktop, and below it with two r
   await page.setViewportSize({ width: 390, height: 844 });
   const [phonePitch, phoneOrbit] = [(await pitch.boundingBox())!, (await orbit.boundingBox())!];
   expect(phoneOrbit.y).toBeGreaterThanOrEqual(phonePitch.y + phonePitch.height);
+  // Two rings need 22 orbit units of 1.35vw, about 116px at 390px, not the desktop's 34.
+  expect(phoneOrbit.height).toBeCloseTo(116, 0);
   await expect(page.getByText("ASP.NET Core")).toBeVisible();
   await expect(page.getByText("Agentic AI")).toBeHidden();
 });
@@ -190,14 +195,18 @@ test("With reduced motion, no animations, transitions or view transitions run", 
 });
 
 test("The skill orbit spins, and stops when reduced motion is preferred", async ({ page }) => {
-  const orbitAnimations = () => page.locator("[data-orbit]").evaluate((orbit) => orbit.getAnimations({ subtree: true }).length);
+  const orbitDurations = () =>
+    page.locator("[data-orbit]").evaluate((orbit) => orbit.getAnimations({ subtree: true }).map((animation) => animation.effect!.getTiming().duration));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
+  const durations = await orbitDurations();
   // Three rings, each counter-spinning its pills: 3 + 12.
-  expect(await orbitAnimations()).toBe(15);
+  expect(durations).toHaveLength(15);
+  expect(orbitMs).toHaveLength(3);
+  expect(new Set(durations)).toEqual(new Set(orbitMs));
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await orbitAnimations()).toBe(0);
+  expect(await orbitDurations()).toEqual([]);
 });
 
 test("The skill orbit tilts toward the mouse, and stops tilting when reduced motion is preferred", async ({ page }) => {
