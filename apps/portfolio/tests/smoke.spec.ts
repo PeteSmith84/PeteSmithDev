@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -7,9 +7,24 @@ const beacon = "https://static.cloudflareinsights.com/beacon.min.js";
 const tokensCss = readFileSync(fileURLToPath(import.meta.resolve("@petesmith84/design-system/tokens.css")), "utf8");
 const accentHex = tokensCss.match(/--color-accent:\s*#(\w{6});/)![1];
 const accent = `rgb(${accentHex.match(/../g)!.map((pair) => parseInt(pair, 16)).join(", ")})`;
+const spacingPx = parseFloat(tokensCss.match(/--spacing:\s*([\d.]+)rem;/)![1]) * 16;
 
 // Smoke tests stay offline: every off-site request, the analytics beacon included, is aborted.
 test.beforeEach(({ page, baseURL }) => page.route((url) => !url.href.startsWith(baseURL!), (route) => route.abort()));
+
+const axeViolations = async (page: Page) =>
+  (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations;
+
+// Reads the outgoing page's pageswap, not pagereveal: Chromium skips the incoming half when Playwright intercepts the document request.
+const viewTransitionOnNavigate = async (page: Page) => {
+  await page.addInitScript(() => addEventListener("pageswap", (event) => sessionStorage.setItem("transitioned", String(event.viewTransition !== null))));
+  await page.goto("/");
+  // Chromium snapshots only a page that has painted, and under load goto can return before the first frame.
+  await page.evaluate(() => new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))));
+  await page.evaluate(() => { location.href = "/?again"; });
+  await page.waitForURL("/?again");
+  return page.evaluate(() => sessionStorage.getItem("transitioned"));
+};
 
 test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violations", async ({ page, baseURL }) => {
   const foreignRequests: string[] = [];
@@ -31,10 +46,7 @@ test("Portfolio loads with the Design System Section and no WCAG 2.2 AA violatio
   expect(foreignRequests).toEqual([beacon]);
   await expect(page.locator(`script[src="${beacon}"]`)).toHaveAttribute("data-cf-beacon", /"token":/);
 
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(results.violations).toEqual([]);
+  expect(await axeViolations(page)).toEqual([]);
 });
 
 test("Portfolio shows one Card per experience and project content file", async ({ page }) => {
@@ -69,6 +81,10 @@ test("Header nav moves focus and scroll to each section by keyboard, with a visi
     const heading = (await section.getByRole("heading", { level: 2 }).boundingBox())!;
     expect(heading.y).toBeGreaterThanOrEqual(headerBottom.y + headerBottom.height);
     await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
+    const scrollPadding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+    // About, at the top of the page, cannot scroll as far as the padding.
+    const restingTop = Math.min(scrollPadding, await section.evaluate((element: HTMLElement) => element.offsetTop));
+    expect(Math.round((await section.boundingBox())!.y), name).toBeGreaterThanOrEqual(restingTop);
   }
 });
 
@@ -121,4 +137,48 @@ test("Portfolio fits a 390px phone without sideways scroll", async ({ page }) =>
   await page.goto("/");
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("Sections reveal as they scroll into view", async ({ page }) => {
+  await page.goto("/");
+
+  const heading = page.getByRole("region", { name: "Contact" }).getByRole("heading", { level: 2 });
+  await expect(heading).toHaveCSS("translate", `0px ${spacingPx * 2}px`);
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toHaveCSS("translate", "0px");
+});
+
+test("Navigating within the site runs a view transition", async ({ page }) => {
+  expect(await viewTransitionOnNavigate(page)).toBe("true");
+});
+
+test("With reduced motion, no animations, transitions or view transitions run", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("region", { name: "Contact" }).scrollIntoViewIfNeeded();
+
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  expect(await viewTransitionOnNavigate(page)).toBe("false");
+});
+
+test("Text part way through its reveal still passes axe", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const cards = page.getByRole("region", { name: "Projects" }).getByRole("list").first();
+  await cards.evaluate((element: HTMLElement) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight + element.offsetHeight / 4));
+  const offset = await cards.evaluate(async (element) => {
+    await new Promise(requestAnimationFrame);
+    return parseFloat(getComputedStyle(element).translate.split(" ")[1]);
+  });
+  expect(offset).toBeGreaterThan(0);
+  expect(offset).toBeLessThan(spacingPx * 2);
+
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+test("Printed sections sit at rest, unmoved by the scroll reveal", async ({ page }) => {
+  await page.emulateMedia({ media: "print" });
+  await page.goto("/");
+
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });

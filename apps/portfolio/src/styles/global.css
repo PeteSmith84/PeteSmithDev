@@ -1,2 +1,8 @@
 @import "tailwindcss";
 @import "@petesmith84/design-system/tokens.css";
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}

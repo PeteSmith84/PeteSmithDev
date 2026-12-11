@@ -38,6 +38,14 @@ jobs:
         run: pnpm --filter portfolio exec playwright install-deps chromium
 
       - run: pnpm verify
+      # One pass in parallel can hide a timing flake; repeating the PR's changed specs surfaces it.
+      - name: Repeat changed smoke specs
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          pnpm --filter portfolio --filter showcase exec playwright test --only-changed="origin/$BASE_REF" --repeat-each=20
 
   image:
     needs: checks
