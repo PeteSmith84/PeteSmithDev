@@ -14,3 +14,25 @@ const headingId = `${id}-heading`;
   <h2 id={headingId} class="text-label text-accent font-semibold uppercase tracking-label text-center mb-3">{title}</h2>
   <slot />
 </section>
+
+<style>
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      section {
+        /* Longhands: minified, the shorthand puts view() inside `animation`, which Chromium rejects. */
+        animation-name: section-reveal;
+        animation-fill-mode: both;
+        animation-timing-function: linear;
+        animation-timeline: view();
+        animation-range: entry 0% entry 50%;
+      }
+    }
+  }
+
+  /* Movement only: text part way through a fade would fail contrast for as long as the scroll rests there. */
+  @keyframes section-reveal {
+    from {
+      translate: 0 calc(var(--spacing) * 2);
+    }
+  }
+</style>
